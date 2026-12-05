@@ -1,1590 +1,636 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0F172A" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta
-      name="apple-mobile-web-app-status-bar-style"
-      content="black-translucent"
-    />
-    <meta name="apple-mobile-web-app-title" content="آفا بافلي" />
-    <title>أسرة آفا بافلي - نظام الحضور والافتقاد</title>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0B1220" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="آفا بافلي" />
+<title>أسرة آفا بافلي - نظام الحضور والافتقاد</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{--navy:#0B1220;--navy2:#16233B;--gold:#C9A227;--gold2:#F1D77A;--ink:#1B2538;--mute:#64748B;--line:#E7E2D3;--green:#059669;--green2:#047857;--red:#E11D48;--ease:cubic-bezier(.22,1,.36,1)}
+*{-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:"Cairo",sans-serif;color:var(--ink);min-height:100vh;background:
+ radial-gradient(900px 500px at 0% 0%,rgba(201,162,39,.16),transparent 60%),
+ radial-gradient(800px 500px at 100% 100%,rgba(22,35,59,.14),transparent 60%),
+ linear-gradient(180deg,#FBF9F3,#F1EEE5);background-attachment:fixed}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.tab-animate{animation:rise .45s var(--ease) both}
+.item{animation:rise .5s var(--ease) both}
+/* الهيدر */
+.hero{position:relative;overflow:hidden;color:#fff;border-radius:28px;padding:28px 20px;text-align:center;
+ background:linear-gradient(135deg,var(--navy),var(--navy2) 60%,#1E3050);
+ box-shadow:0 24px 50px -20px rgba(11,18,32,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,rgba(241,215,122,.28),transparent 45%)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;
+ background:linear-gradient(90deg,transparent,var(--gold),var(--gold2),var(--gold),transparent);background-size:200% 100%;animation:shine 4s linear infinite}
+.hero>*{position:relative}
+.logo{width:64px;height:64px;margin:0 auto 10px;border-radius:20px;display:grid;place-items:center;font-weight:800;font-size:22px;color:var(--navy);
+ background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:0 10px 24px -6px rgba(201,162,39,.6);animation:floaty 4s ease-in-out infinite}
+.gold-text{background:linear-gradient(90deg,#fff,var(--gold2),#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+/* التبويبات */
+.tabs{display:grid;gap:6px;padding:6px;border-radius:20px;background:rgba(255,255,255,.75);backdrop-filter:blur(14px);
+ border:1px solid rgba(201,162,39,.25);box-shadow:0 10px 30px -14px rgba(11,18,32,.25);position:sticky;top:8px;z-index:30}
+.tab{padding:11px 6px;border-radius:14px;font-weight:700;font-size:13px;color:#475569;transition:all .35s var(--ease);position:relative}
+.tab:hover{background:#F6F1DF;color:var(--navy);transform:translateY(-2px)}
+.tab:active{transform:scale(.96)}
+.tab.on{color:#fff;background:linear-gradient(135deg,var(--navy),var(--navy2));box-shadow:0 10px 20px -8px rgba(11,18,32,.6),inset 0 -3px 0 var(--gold)}
+/* البطاقات */
+.card{background:linear-gradient(180deg,#fff,#FCFAF4);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:22px;padding:22px;
+ box-shadow:0 1px 2px rgba(11,18,32,.04),0 14px 34px -18px rgba(11,18,32,.28);transition:box-shadow .4s var(--ease),transform .4s var(--ease)}
+.card:hover{box-shadow:0 2px 4px rgba(11,18,32,.05),0 24px 44px -18px rgba(11,18,32,.34)}
+.card.red{border-top-color:var(--red)}.card.green{border-top-color:var(--green)}
+.h2{font-size:18px;font-weight:800;color:var(--navy);padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);
+ transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s}
+.row:hover{transform:translateY(-3px);box-shadow:0 14px 26px -16px rgba(11,18,32,.35);border-color:var(--gold)}
+.row.r{background:#FFF5F6;border-color:#FBCFD6}.row.g{background:#F0FBF6;border-color:#BFEBD5}
+.stat{border-radius:18px;padding:14px;text-align:center;background:#fff;border:1px solid var(--line);transition:transform .3s var(--ease),box-shadow .3s}
+.stat:hover{transform:translateY(-4px);box-shadow:0 16px 28px -16px rgba(11,18,32,.4)}
+.stat b{display:block;font-size:26px;font-weight:800;margin-top:2px}
+/* الأزرار */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:12.5px;padding:9px 14px;border-radius:12px;color:#fff;cursor:pointer;border:0;
+ transition:transform .25s var(--ease),box-shadow .25s var(--ease),filter .25s;box-shadow:0 8px 18px -8px rgba(11,18,32,.5);position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(120%);transition:transform .7s var(--ease)}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 24px -10px rgba(11,18,32,.55);filter:brightness(1.05)}
+.btn:hover::after{transform:translateX(-120%)}
+.btn:active{transform:translateY(0) scale(.96)}
+.btn.green{background:linear-gradient(135deg,#10B981,var(--green2))}
+.btn.navy{background:linear-gradient(135deg,var(--navy2),var(--navy))}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy)}
+.btn.red{background:linear-gradient(135deg,#FB7185,var(--red))}
+.btn.ghost{background:#fff;color:#BE123C;border:1px solid #FBCFD6;box-shadow:none}
+.btn.light{background:#fff;color:#334155;border:1px solid #CBD5E1;box-shadow:none;padding:3px 9px;font-size:11px}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px}
+.chip.g{background:#FBF3DC;color:#92400E}.chip.b{background:#E8EDF7;color:#1E3A5F}.chip.n{background:var(--navy);color:var(--gold2)}.chip.gr{background:#DCFCE7;color:#166534}
+.gift{background:linear-gradient(135deg,#FEF3C7,#FCD34D);color:#78350F;border:1px solid #F59E0B;animation:pop .6s var(--ease) both}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1.5px solid #D9D4C3;background:#fff;font-family:inherit;font-size:14px;transition:all .25s var(--ease)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,162,39,.2);transform:translateY(-1px)}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+#reader{min-height:240px;display:flex;align-items:center;justify-content:center;border-radius:20px;border:2px dashed #D9C77E;background:#FBF8EC;overflow:hidden;max-width:380px;margin:auto}
+#cloudWriteStatus{transition:all .4s var(--ease)}
+.pulse{animation:floaty 2s ease-in-out infinite}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:var(--gold);border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="p-3 md:p-8">
+<div class="max-w-5xl mx-auto">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script
-      src="https://unpkg.com/html5-qrcode"
-      type="text/javascript"
-    ></script>
+<header class="hero mb-5">
+  <div class="logo">AP</div>
+  <h1 class="text-2xl md:text-3xl font-extrabold gold-text">أسرة آفا بافلي - شباب ثانوي</h1>
+  <p class="mt-1 text-sm" style="color:#E7D3A0">نظام الحضور والافتقاد لشباب الثانوي</p>
+  <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+    <span id="dbStatus" class="chip" style="background:rgba(255,255,255,.1);color:#E7D3A0;border:1px solid rgba(201,162,39,.6)">جاري الاتصال بـ Google Sheets...</span>
+    <button type="button" class="btn gold" data-act="sync">🔄 تحديث البيانات الآن</button>
+    <button id="installAppBtn" type="button" class="btn gold hidden" data-act="install">📲 تثبيت التطبيق</button>
+  </div>
+  <div id="cloudWriteStatus" class="hidden mt-3 mx-auto max-w-xl text-xs font-bold px-4 py-2 rounded-xl border"></div>
+</header>
 
-    <style>
-      @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap");
-      body {
-        font-family: "Cairo", sans-serif;
-      }
+<nav class="tabs grid-cols-2 sm:grid-cols-5 mb-6" id="tabs">
+  <button type="button" class="tab on" data-tab="scanner">📷 الكاميرا والحضور</button>
+  <button type="button" class="tab" data-tab="report">📊 الغياب والحضور</button>
+  <button type="button" class="tab" data-tab="directory">📋 قائمة الأسماء</button>
+  <button type="button" class="tab" data-tab="whatsapp">💬 رسائل الواتساب</button>
+  <button type="button" class="tab col-span-2 sm:col-span-1" data-tab="members">👥 إضافة شباب جدد</button>
+</nav>
 
-      @keyframes tabFadeIn {
-        from {
-          opacity: 0;
-          transform: translateY(10px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
+<!-- الماسح -->
+<section id="section-scanner" class="tab-animate">
+  <div class="card text-center mb-6">
+    <h2 class="text-lg font-extrabold mb-1" style="color:var(--navy)">وجّه الكاميرا نحو كود الشاب</h2>
+    <p class="text-xs mb-4" style="color:var(--mute)">يتم تسجيل الحضور فوراً في اجتماع اليوم</p>
+    <div class="flex justify-center gap-3 mb-4">
+      <button type="button" id="startScanBtn" class="btn green pulse" data-act="startScan">▶ تشغيل الكاميرا</button>
+      <button type="button" id="stopScanBtn" class="btn red hidden" data-act="stopScan">■ إيقاف الكاميرا</button>
+    </div>
+    <div id="reader"><span class="text-xs text-slate-400">الكاميرا متوقفة حالياً</span></div>
+    <div id="scanFeedback" class="mt-4 hidden p-3 rounded-2xl font-bold text-sm"></div>
+  </div>
+  <div class="card">
+    <div class="h2">الحاضرون اليوم <span id="attendanceCount" class="chip gr">0 حاضر</span></div>
+    <div id="attendanceList" class="space-y-2"></div>
+  </div>
+</section>
 
-      .tab-animate {
-        animation: tabFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-      }
+<!-- التقرير -->
+<section id="section-report" class="hidden">
+  <div class="card mb-6">
+    <div class="h2">فلترة الحضور والغياب <span class="chip g">🎁 4 اجتماعات متتالية = مستحق هدية</span></div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div><label>اختر تاريخ الاجتماع</label><input type="date" id="filterDate" /></div>
+      <div><label>المرحلة الدراسية</label>
+        <select id="filterGrade"><option>الكل</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select></div>
+      <div><label>بحث بالاسم</label><input type="text" id="searchNameInput" placeholder="اكتب اسم الشاب للبحث..." /></div>
+    </div>
+    <div class="grid grid-cols-3 gap-3 mt-5">
+      <div class="stat"><span class="text-xs font-bold" style="color:var(--mute)">إجمالي الشباب</span><b id="statTotal" style="color:var(--navy)">0</b></div>
+      <div class="stat" style="background:#F0FBF6;border-color:#BFEBD5"><span class="text-xs font-bold text-emerald-700">الحاضرون</span><b id="statPresent" class="text-emerald-700">0</b></div>
+      <div class="stat" style="background:#FFF5F6;border-color:#FBCFD6"><span class="text-xs font-bold text-rose-700">الغايبون</span><b id="statAbsent" class="text-rose-700">0</b></div>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="card red"><div class="h2" style="color:#9F1239">❌ قائمة الغايبين (للافتقاد)</div><div id="absentList" class="space-y-2.5"></div></div>
+    <div class="card green"><div class="h2" style="color:#065F46">✅ قائمة الحاضرين</div><div id="presentReportList" class="space-y-2.5"></div></div>
+  </div>
+</section>
 
-      :root {
-        --navy-1: #0f172a;
-        --navy-2: #1e293b;
-        --gold: #c59b27;
-        --gold-dark: #d97706;
-        --page-bg: #f8fafc;
-        --card-border: #e2e8f0;
-        --text-main: #1e293b;
-        --green: #059669;
-        --green-dark: #047857;
-      }
+<!-- الأسماء -->
+<section id="section-directory" class="hidden">
+  <div class="card">
+    <div class="h2"><span>📋 قائمة الأسماء (مرتبة أبجدياً)</span>
+      <span class="flex gap-2"><span id="directoryCountBadge" class="chip b">0 اسم</span><span id="directoryBirthdaysBadge" class="chip g">🎂 0</span></span></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+      <input type="text" id="directorySearchInput" placeholder="🔍 ابحث بالاسم أو رقم التليفون..." />
+      <select id="directoryGradeFilter"><option value="الكل">كل السنوات الدراسية</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select>
+    </div>
+    <div id="directoryList" class="space-y-3"></div>
+  </div>
+</section>
 
-      body {
-        background-color: #f8fafc !important;
-        background-image:
-          radial-gradient(
-            circle at 0% 0%,
-            rgba(197, 155, 39, 0.14) 0,
-            transparent 38%
-          ),
-          radial-gradient(
-            circle at 100% 100%,
-            rgba(30, 41, 59, 0.12) 0,
-            transparent 42%
-          ),
-          linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%) !important;
-        background-attachment: fixed !important;
-        color: var(--text-main) !important;
-      }
-
-      header.bg-indigo-950 {
-        background: linear-gradient(
-          135deg,
-          var(--navy-1),
-          var(--navy-2)
-        ) !important;
-        border-bottom: 3px solid var(--gold);
-      }
-      header .text-indigo-200 {
-        color: #e7d3a0 !important;
-      }
-
-      .bg-indigo-900 {
-        background: linear-gradient(
-          135deg,
-          var(--navy-1),
-          var(--navy-2)
-        ) !important;
-        color: #fff !important;
-      }
-      #tab-scanner.bg-indigo-900,
-      #tab-report.bg-indigo-900,
-      #tab-whatsapp.bg-indigo-900,
-      #tab-members.bg-indigo-900 {
-        box-shadow: inset 0 -3px 0 var(--gold);
-      }
-      .hover\:bg-indigo-800:hover {
-        background: var(--navy-2) !important;
-      }
-
-      #dbStatus {
-        border: 1px solid var(--gold);
-      }
-
-      .bg-white.rounded-2xl {
-        background: linear-gradient(
-          180deg,
-          #f7f5ff 0%,
-          #ece8fa 100%
-        ) !important;
-        border: 1px solid #d4ccf0 !important;
-        border-top: 3px solid #c59b27 !important;
-        box-shadow:
-          0 1px 3px rgba(15, 23, 42, 0.08),
-          0 1px 2px rgba(15, 23, 42, 0.04);
-      }
-      .bg-white.rounded-xl {
-        background: #f7f5ff !important;
-        border-color: #d4ccf0 !important;
-      }
-      .bg-slate-50 {
-        background: #e6e1f7 !important;
-        border-color: #d4ccf0 !important;
-      }
-
-      .bg-indigo-100 {
-        background: #fbf3dc !important;
-      }
-      .text-indigo-800 {
-        color: #92400e !important;
-      }
-      .focus\:border-indigo-600:focus {
-        border-color: var(--gold) !important;
-        outline: none;
-      }
-      code.bg-slate-100 {
-        color: var(--gold-dark);
-      }
-
-      .bg-emerald-600 {
-        background: var(--green) !important;
-      }
-      .hover\:bg-emerald-700:hover {
-        background: var(--green-dark) !important;
-      }
-
-      #absenceTemplate {
-        background: #fff1f2 !important;
-        border: 1.5px solid #fda4af !important;
-      }
-      #inviteTemplate {
-        background: #fef7e0 !important;
-        border: 1.5px solid #c59b27 !important;
-      }
-      input,
-      select {
-        background: #ffffff !important;
-      }
-    </style>
-  </head>
-  <body class="bg-slate-100 text-slate-800 min-h-screen p-4 md:p-8">
-    <div class="max-w-4xl mx-auto">
-      <!-- الهيدر -->
-      <header
-        class="bg-indigo-950 text-white p-6 rounded-2xl shadow-md mb-6 text-center"
-      >
-        <h1 class="text-2xl md:text-3xl font-bold">
-          أسرة آفا بافلي - شباب ثانوي
-        </h1>
-        <p class="text-indigo-200 mt-1 text-sm">
-          نظام الحضور والافتقاد لشباب الثانوي
-        </p>
-        <div class="mt-2 flex flex-wrap items-center justify-center gap-2">
-          <div
-            id="dbStatus"
-            class="inline-block text-xs px-3 py-1 rounded-full bg-indigo-900 text-indigo-200"
-          >
-            جاري الاتصال بـ Google Sheets...
-          </div>
-          <button
-            type="button"
-            onclick="syncFromSheet(true)"
-            class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/50 transition"
-          >
-            🔄 تحديث البيانات الآن
-          </button>
-          <button
-            id="installAppBtn"
-            onclick="installPWA()"
-            class="hidden text-xs font-bold px-3 py-1 rounded-full bg-amber-500 hover:bg-amber-600 text-slate-950 transition"
-          >
-            📲 تثبيت التطبيق على الجهاز
-          </button>
-        </div>
-        <div
-          id="cloudWriteStatus"
-          class="hidden mt-3 mx-auto max-w-xl text-xs font-bold px-3.5 py-2 rounded-xl border"
-        ></div>
-      </header>
-
-      <!-- أزرار التنقل (Tabs) -->
-      <div
-        class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200"
-      >
-        <button
-          onclick="switchTab('scanner')"
-          id="tab-scanner"
-          class="py-2.5 px-2 rounded-lg font-bold text-xs sm:text-sm bg-indigo-900 text-white transition"
-        >
-          📷 الكاميرا والحضور
-        </button>
-        <button
-          onclick="switchTab('report')"
-          id="tab-report"
-          class="py-2.5 px-2 rounded-lg font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition"
-        >
-          📊 الغياب والحضور
-        </button>
-        <button
-          onclick="switchTab('whatsapp')"
-          id="tab-whatsapp"
-          class="py-2.5 px-2 rounded-lg font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition"
-        >
-          💬 رسائل الواتساب
-        </button>
-        <button
-          onclick="switchTab('members')"
-          id="tab-members"
-          class="py-2.5 px-2 rounded-lg font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition"
-        >
-          👥 اضافة شباب جديده
-        </button>
-      </div>
-
-      <!-- ==================== القسم الأول: ماسح الحضور ==================== -->
-      <div id="section-scanner" class="tab-animate">
-        <div
-          class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6 text-center"
-        >
-          <h2 class="text-lg font-bold mb-2 text-indigo-950">
-            وجه الكاميرا نحو كود الشاب
-          </h2>
-          <p class="text-xs text-slate-500 mb-4">
-            يتم تسجيل الحضور فوراً في اجتماع اليوم
-          </p>
-
-          <div class="flex justify-center gap-3 mb-4">
-            <button
-              id="startScanBtn"
-              onclick="startScanner()"
-              class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-5 rounded-lg text-sm transition"
-            >
-              تشغيل الكاميرا
-            </button>
-            <button
-              id="stopScanBtn"
-              onclick="stopScanner()"
-              class="hidden bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 px-5 rounded-lg text-sm transition"
-            >
-              إيقاف الكاميرا
-            </button>
-          </div>
-
-          <div
-            id="reader"
-            class="w-full max-w-sm mx-auto min-h-[240px] flex items-center justify-center bg-slate-50 overflow-hidden rounded-xl border-2 border-dashed border-slate-300"
-          >
-            <span class="text-xs text-slate-400">الكاميرا متوقفة حالياً</span>
-          </div>
-
-          <div
-            id="scanFeedback"
-            class="mt-4 hidden p-3 rounded-xl font-bold text-sm"
-          ></div>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <div class="flex justify-between items-center border-b pb-2 mb-4">
-            <h2 class="text-lg font-bold text-indigo-950">الحاضرون اليوم</h2>
-            <span
-              id="attendanceCount"
-              class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full"
-              >0 حاضر</span
-            >
-          </div>
-          <div id="attendanceList" class="space-y-2">
-            <p class="text-sm text-slate-400 text-center py-4">
-              لم يتم تسجيل حضور أي شاب اليوم بعد...
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================== القسم الثاني: الغياب والحضور والتاريخ ==================== -->
-      <div id="section-report" class="hidden tab-animate">
-        <div
-          class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 mb-6"
-        >
-          <div
-            class="flex flex-wrap items-center justify-between gap-2 border-b pb-2 mb-4"
-          >
-            <h2 class="text-lg font-bold text-indigo-950">
-              فلترة الحضور والغياب
-            </h2>
-            <span
-              class="text-xs font-semibold text-amber-800 bg-amber-100 px-3 py-1 rounded-full"
-            >
-              🎁 4 اجتماعات متتالية = مستحق هدية
-            </span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-sm font-semibold mb-1"
-                >اختر تاريخ الاجتماع</label
-              >
-              <input
-                type="date"
-                id="filterDate"
-                onchange="
-                  renderReport();
-                  renderWhatsAppTab();
-                "
-                class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-600"
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-semibold mb-1"
-                >المرحلة الدراسية</label
-              >
-              <select
-                id="filterGrade"
-                onchange="
-                  renderReport();
-                  renderWhatsAppTab();
-                "
-                class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-600"
-              >
-                <option value="الكل">الكل</option>
-                <option value="أولى ثانوي">أولى ثانوي</option>
-                <option value="تانية ثانوي">تانية ثانوي</option>
-                <option value="تالتة ثانوي">تالتة ثانوي</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-sm font-semibold mb-1">بحث بالاسم</label>
-              <input
-                type="text"
-                id="searchNameInput"
-                oninput="renderReport()"
-                placeholder="اكتب اسم الشاب للبحث..."
-                class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-600"
-              />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-3 mt-5 text-center">
-            <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl">
-              <p class="text-xs text-slate-500 font-semibold">إجمالي الشباب</p>
-              <p id="statTotal" class="text-xl font-bold text-indigo-950 mt-1">
-                0
-              </p>
-            </div>
-            <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
-              <p class="text-xs text-emerald-700 font-semibold">الحاضرون</p>
-              <p
-                id="statPresent"
-                class="text-xl font-bold text-emerald-700 mt-1"
-              >
-                0
-              </p>
-            </div>
-            <div class="bg-rose-50 border border-rose-200 p-3 rounded-xl">
-              <p class="text-xs text-rose-700 font-semibold">الغايبون</p>
-              <p id="statAbsent" class="text-xl font-bold text-rose-700 mt-1">
-                0
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div
-            class="bg-white p-5 rounded-2xl shadow-sm border border-rose-200"
-          >
-            <h3
-              class="text-base font-bold text-rose-800 border-b border-rose-100 pb-2 mb-3"
-            >
-              ❌ قائمة الغايبين (للافتقاد)
-            </h3>
-            <div id="absentList" class="space-y-2.5"></div>
-          </div>
-
-          <div
-            class="bg-white p-5 rounded-2xl shadow-sm border border-emerald-200"
-          >
-            <h3
-              class="text-base font-bold text-emerald-800 border-b border-emerald-100 pb-2 mb-3"
-            >
-              ✅ قائمة الحاضرين
-            </h3>
-            <div id="presentReportList" class="space-y-2.5"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================== القسم الثالث: رسائل الواتساب ==================== -->
-      <div id="section-whatsapp" class="hidden tab-animate space-y-6">
-        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold mb-4 text-indigo-950 border-b pb-2">
-            إعداد قوالب رسائل الواتساب وإرفاق الصور
-          </h2>
-          <p class="text-xs text-slate-500 mb-4">
-            يمكنك استخدام
-            <code class="bg-slate-100 px-1.5 py-0.5 rounded">{name}</code> ليتم
-            استبداله تلقائياً باسم الشاب، كما يمكنك اختيار صورة لإرفاقها يدوياً
-            في شات الواتساب.
-          </p>
-
-          <div
-            class="mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3"
-          >
-            <div>
-              <label class="block text-xs font-bold text-indigo-950 mb-1"
-                >🖼️ صورة لإرسالها مع الواتساب (اختياري)</label
-              >
-              <input
-                type="file"
-                id="waPhotoInput"
-                accept="image/*"
-                onchange="handleWaPhotoSelection(this)"
-                class="text-xs text-slate-600"
-              />
-            </div>
-            <div id="waPhotoPreviewBox" class="hidden items-center gap-2">
-              <img
-                id="waPhotoPreviewImg"
-                src=""
-                alt="صورة الواتساب"
-                class="w-12 h-12 object-cover rounded-lg border"
-              />
-              <span
-                id="waPhotoFileName"
-                class="text-xs font-semibold text-slate-700"
-              ></span>
-              <button
-                type="button"
-                onclick="clearWaPhoto()"
-                class="text-xs text-rose-600 font-bold hover:underline"
-              >
-                إزالة
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-semibold mb-1 text-rose-800"
-                >قالب رسالة الافتقاد (للغايبين)</label
-              >
-              <textarea
-                id="absenceTemplate"
-                rows="4"
-                oninput="saveTemplatesAndRender()"
-                class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-indigo-600"
-              >
-أهلاً يا {name}، وحشتنا النهاردة في اجتماع أسرة آفا بافلي شباب ثانوي ❤️ يارب تكون بخير ومستعدين نشوفك المرة الجاية.</textarea
-              >
-            </div>
-            <div>
-              <label class="block text-sm font-semibold mb-1 text-indigo-900"
-                >قالب رسالة الدعوة (قبل الاجتماع بيوم)</label
-              >
-              <textarea
-                id="inviteTemplate"
-                rows="4"
-                oninput="saveTemplatesAndRender()"
-                class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-indigo-600"
-              >
-أهلاً يا {name} 🙏 بنفكرك باجتماع أسرة آفا بافلي شباب ثانوي بكرة بإذن ربنا. مستنيينك ويارب يكون يوم بركة!</textarea
-              >
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl shadow-sm border border-rose-200">
-          <div
-            class="flex flex-wrap justify-between items-center gap-2 border-b border-rose-100 pb-2 mb-4"
-          >
-            <h3 class="text-base font-bold text-rose-800">
-              💌 افتقاد الغايبين في التاريخ المحدد
-            </h3>
-            <span
-              id="waAbsentSummary"
-              class="text-xs font-semibold text-slate-500"
-            ></span>
-          </div>
-          <div id="waAbsentList" class="space-y-2.5"></div>
-        </div>
-
-        <div
-          class="bg-white p-6 rounded-2xl shadow-sm border border-emerald-200"
-        >
-          <div
-            class="flex flex-wrap justify-between items-center gap-2 border-b border-emerald-100 pb-2 mb-4"
-          >
-            <h3 class="text-base font-bold text-emerald-800">
-              📣 دعوة قبل الاجتماع بيوم (للشباب في المرحلة المختارة)
-            </h3>
-            <span
-              id="waInviteSummary"
-              class="text-xs font-semibold text-slate-500"
-            ></span>
-          </div>
-          <div id="waInviteList" class="space-y-2.5"></div>
-        </div>
-      </div>
-
-      <!-- ==================== القسم الرابع: إدارة الشباب ==================== -->
-      <div id="section-members" class="hidden tab-animate">
-        <div
-          id="newMemberWelcomeBanner"
-          class="hidden bg-white p-5 rounded-2xl shadow-sm border border-emerald-300 mb-6"
-        >
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span
-                class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full"
-              >
-                ✅ تم تسجيل عضو جديد بنجاح
-              </span>
-              <h3
-                id="welcomeMemberTitle"
-                class="text-base font-bold text-indigo-950 mt-2"
-              ></h3>
-              <p
-                id="welcomeMemberIdText"
-                class="text-xs text-slate-600 mt-0.5"
-              ></p>
-              <p class="text-xs text-slate-500 mt-1">
-                يمكنك تحميل صورة الـ QR وإرفاقها داخل شات الواتساب بعد فتحه.
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                id="welcomeDownloadQrBtn"
-                class="text-xs bg-slate-800 hover:bg-slate-900 text-white py-2 px-3.5 rounded-lg font-bold transition"
-              >
-                🖼️ تحميل الـ QR
-              </button>
-              <a
-                id="welcomeSendWaLink"
-                href="#"
-                target="_blank"
-                class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-3.5 rounded-lg font-bold transition"
-              >
-                💬 إرسال ID والترحيب واتساب
-              </a>
-              <button
-                type="button"
-                onclick="
-                  document
-                    .getElementById('newMemberWelcomeBanner')
-                    .classList.add('hidden')
-                "
-                class="text-xs text-slate-500 hover:text-slate-800 px-2 py-1"
-              >
-                ✕
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div
-          class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6"
-        >
-          <h2 class="text-lg font-bold mb-4 text-indigo-950 border-b pb-2">
-            إضافة شاب جديد للأسرة
-          </h2>
-          <form
-            id="addMemberForm"
-            class="grid grid-cols-1 md:grid-cols-3 gap-4"
-          >
-            <div>
-              <label class="block text-sm font-semibold mb-1"
-                >اسم الشاب ثلاثي</label
-              >
-              <input
-                type="text"
-                id="memberName"
-                required
-                placeholder="الاسم"
-                class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-600"
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-semibold mb-1"
-                >رقم الواتساب</label
-              >
-              <input
-                type="tel"
-                id="memberPhone"
-                required
-                placeholder="012XXXXXXXX"
-                class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-600"
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-semibold mb-1"
-                >المرحلة الدراسية</label
-              >
-              <select
-                id="memberGrade"
-                class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-600"
-              >
-                <option value="أولى ثانوي">أولى ثانوي</option>
-                <option value="تانية ثانوي">تانية ثانوي</option>
-                <option value="تالتة ثانوي">تالتة ثانوي</option>
-              </select>
-            </div>
-            <div class="md:col-span-3">
-              <button
-                type="submit"
-                class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-2.5 px-4 rounded-lg transition"
-              >
-                + إضافة شاب جديد
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold mb-4 text-indigo-950 border-b pb-2">
-            قائمة الشباب والكروت الخاصة بهم
-          </h2>
-          <div
-            id="membersList"
-            class="grid grid-cols-1 sm:grid-cols-2 gap-4"
-          ></div>
-        </div>
+<!-- واتساب -->
+<section id="section-whatsapp" class="hidden space-y-6">
+  <div class="card">
+    <div class="h2">إعداد قوالب رسائل الواتساب وإرفاق الصور</div>
+    <p class="text-xs mb-4" style="color:var(--mute)">استخدم <code class="chip g">{name}</code> ليُستبدل باسم الشاب، ويمكنك اختيار صورة تُحمَّل تلقائياً لإرفاقها في الشات.</p>
+    <div class="mb-4 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-3" style="background:#FBF8EC;border:1px solid var(--line)">
+      <div><label>🖼️ صورة للواتساب (اختياري)</label><input type="file" id="waPhotoInput" accept="image/*" /></div>
+      <div id="waPhotoPreviewBox" class="hidden items-center gap-2">
+        <img id="waPhotoPreviewImg" src="" alt="" class="w-12 h-12 object-cover rounded-xl border" />
+        <span id="waPhotoFileName" class="text-xs font-bold"></span>
+        <button type="button" class="btn light" data-act="clearPhoto">إزالة</button>
       </div>
     </div>
-
-    <script>
-      // ==================== إعداد رابط Google Sheets Web App ====================
-      const SHEET_WEB_APP_URL =
-        "https://script.google.com/macros/s/AKfycbwxUifwyoV2VoWM5X5qt-4cOGHbHkXodSppOcoLXW9tHAZtOd8K8binSwCTyLg39JDA-w/exec";
-
-      let deferredInstallPrompt = null;
-      let members =
-        JSON.parse(localStorage.getItem("avaPavly_members_cache")) || [];
-      let allAttendance =
-        JSON.parse(localStorage.getItem("avaPavly_attendance_cache")) || [];
-      let sentTracker =
-        JSON.parse(localStorage.getItem("avaPavly_wa_sent")) || {};
-      let html5QrCode = null;
-      let isScanningCooldown = false;
-      let selectedWaPhotoFile = null;
-
-      const dbStatusEl = document.getElementById("dbStatus");
-
-      function saveLocalCache() {
-        localStorage.setItem("avaPavly_members_cache", JSON.stringify(members));
-        localStorage.setItem(
-          "avaPavly_attendance_cache",
-          JSON.stringify(allAttendance),
-        );
-      }
-
-      function setCloudWriteStatus(text, type = "info") {
-        const box = document.getElementById("cloudWriteStatus");
-        if (!box) return;
-        box.className =
-          "mt-3 mx-auto max-w-xl text-xs font-bold px-3.5 py-2 rounded-xl border";
-        if (type === "pending") {
-          box.classList.add(
-            "bg-amber-950/90",
-            "text-amber-200",
-            "border-amber-400",
-          );
-        } else if (type === "success") {
-          box.classList.add(
-            "bg-emerald-950/90",
-            "text-emerald-200",
-            "border-emerald-400",
-          );
-        } else if (type === "error") {
-          box.classList.add(
-            "bg-rose-950/90",
-            "text-rose-200",
-            "border-rose-400",
-          );
-        } else {
-          box.classList.add(
-            "bg-slate-900",
-            "text-slate-200",
-            "border-slate-500",
-          );
-        }
-        box.textContent = text;
-        box.classList.remove("hidden");
-      }
-
-      function isSheetConfigured() {
-        return (
-          typeof SHEET_WEB_APP_URL === "string" &&
-          SHEET_WEB_APP_URL.startsWith("https://script.google.com/macros/s/")
-        );
-      }
-
-      function applyServerData(data) {
-        if (!data || data.ok === false) {
-          throw new Error(data?.error || "استجابة غير متوقعة من Google Sheets");
-        }
-        if (Array.isArray(data.members) && data.members.length > 0) {
-          members = data.members.sort((a, b) =>
-            (a.name || "").localeCompare(b.name || "", "ar"),
-          );
-        }
-        if (Array.isArray(data.attendance)) {
-          const byDocId = new Map();
-          data.attendance.forEach((item) => {
-            if (item && item.docId) byDocId.set(item.docId, item);
-          });
-          allAttendance.forEach((localItem) => {
-            if (localItem && localItem.docId && !byDocId.has(localItem.docId)) {
-              byDocId.set(localItem.docId, localItem);
-            }
-          });
-          allAttendance = Array.from(byDocId.values());
-        }
-        saveLocalCache();
-        renderMembers();
-        renderTodayAttendance();
-        renderReport();
-        renderWhatsAppTab();
-      }
-
-      async function syncFromSheet(showBanner = false) {
-        if (!isSheetConfigured()) {
-          dbStatusEl.textContent = "⚠️ لم يتم وضع رابط Google Sheets بعد";
-          dbStatusEl.className =
-            "inline-block text-xs px-3 py-1 rounded-full bg-amber-900 text-amber-200";
-          return;
-        }
-
-        if (showBanner) {
-          setCloudWriteStatus(
-            "⏳ جاري سحب أحدث البيانات من Google Sheets...",
-            "pending",
-          );
-        }
-
-        try {
-          const res = await fetch(SHEET_WEB_APP_URL + "?t=" + Date.now(), {
-            method: "GET",
-            cache: "no-store",
-          });
-          const data = await res.json();
-          applyServerData(data);
-
-          dbStatusEl.textContent = "✅ متصل بـ Google Sheets";
-          dbStatusEl.className =
-            "inline-block text-xs px-3 py-1 rounded-full bg-emerald-900 text-emerald-200";
-
-          if (showBanner) {
-            setCloudWriteStatus(
-              "✅ تم تحديث البيانات من Google Sheets بنجاح",
-              "success",
-            );
-          }
-        } catch (err) {
-          dbStatusEl.textContent = "⚠️ وضع محلي نشط (المزامنة في الخلفية)";
-          dbStatusEl.className =
-            "inline-block text-xs px-3 py-1 rounded-full bg-amber-900 text-amber-200";
-          if (showBanner) {
-            setCloudWriteStatus(
-              "⚠️ تم الاعتماد على النسخة المحلية لحين استجابة الشيت",
-              "warning",
-            );
-          }
-        }
-      }
-
-      // إرسال فوري في الخلفية دون تعطيل الواجهة أو الكاميرا
-      function pushAttendanceBackground(record) {
-        if (!isSheetConfigured()) return;
-        const encoded = encodeURIComponent(JSON.stringify(record));
-        const url = `${SHEET_WEB_APP_URL}?action=markAttendance&payload=${encoded}&t=${Date.now()}`;
-        fetch(url, { method: "GET", mode: "no-cors", cache: "no-store" }).catch(
-          () => {},
-        );
-      }
-
-      function pushRemoveAttendanceBackground(docId) {
-        if (!isSheetConfigured()) return;
-        const url = `${SHEET_WEB_APP_URL}?action=removeAttendance&docId=${encodeURIComponent(docId)}&t=${Date.now()}`;
-        fetch(url, { method: "GET", mode: "no-cors", cache: "no-store" }).catch(
-          () => {},
-        );
-      }
-
-      async function sendSheetAction(actionPayload, pendingLabel, successLabel) {
-        if (!isSheetConfigured()) {
-          setCloudWriteStatus(
-            "❌ ضع رابط Google Sheets Web App أولًا داخل SHEET_WEB_APP_URL",
-            "error",
-          );
-          return false;
-        }
-
-        setCloudWriteStatus(pendingLabel, "pending");
-        try {
-          const res = await fetch(SHEET_WEB_APP_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(actionPayload),
-          });
-          const data = await res.json();
-          applyServerData(data);
-
-          dbStatusEl.textContent = "✅ متصل بـ Google Sheets";
-          dbStatusEl.className =
-            "inline-block text-xs px-3 py-1 rounded-full bg-emerald-900 text-emerald-200";
-          setCloudWriteStatus(successLabel, "success");
-          return true;
-        } catch (err) {
-          fetch(SHEET_WEB_APP_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(actionPayload),
-          }).catch(() => {});
-          setCloudWriteStatus(
-            "✅ تم الحفظ فورًا على الجهاز وإرساله للشيت",
-            "success",
-          );
-          return true;
-        }
-      }
-
-      // ==================== PWA ====================
-      (function setupPWA() {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0F172A"/><circle cx="96" cy="96" r="62" fill="none" stroke="#C59B27" stroke-width="6"/><text x="96" y="114" text-anchor="middle" fill="#F8FAFC" font-family="Arial, sans-serif" font-size="56" font-weight="bold">AP</text></svg>`;
-        const iconDataUrl =
-          "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
-        const startUrl = window.location.protocol.startsWith("http")
-          ? window.location.href
-          : "./";
-
-        const manifestData = {
-          name: "أسرة آفا بافلي - شباب ثانوي",
-          short_name: "آفا بافلي",
-          start_url: startUrl,
-          display: "standalone",
-          background_color: "#F8FAFC",
-          theme_color: "#0F172A",
-          dir: "rtl",
-          lang: "ar",
-          icons: [
-            { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml" },
-            { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml" },
-          ],
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifestData)], {
-          type: "application/manifest+json",
-        });
-        const link = document.createElement("link");
-        link.rel = "manifest";
-        link.href = URL.createObjectURL(manifestBlob);
-        document.head.appendChild(link);
-      })();
-
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        const btn = document.getElementById("installAppBtn");
-        if (btn) btn.classList.remove("hidden");
-      });
-
-      async function installPWA() {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        document.getElementById("installAppBtn").classList.add("hidden");
-      }
-
-      // ==================== أدوات التاريخ والقوالب ====================
-      function getTodayKey() {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, "0");
-        const day = String(now.getDate()).padStart(2, "0");
-        return `${year}-${month}-${day}`;
-      }
-
-      document.getElementById("filterDate").value = getTodayKey();
-
-      const savedAbsenceTpl = localStorage.getItem("avaPavly_absence_tpl");
-      const savedInviteTpl = localStorage.getItem("avaPavly_invite_tpl");
-      if (savedAbsenceTpl)
-        document.getElementById("absenceTemplate").value = savedAbsenceTpl;
-      if (savedInviteTpl)
-        document.getElementById("inviteTemplate").value = savedInviteTpl;
-
-      function saveTemplatesAndRender() {
-        localStorage.setItem(
-          "avaPavly_absence_tpl",
-          document.getElementById("absenceTemplate").value,
-        );
-        localStorage.setItem(
-          "avaPavly_invite_tpl",
-          document.getElementById("inviteTemplate").value,
-        );
-        renderWhatsAppTab();
-      }
-
-      function handleWaPhotoSelection(input) {
-        const file = input.files && input.files[0];
-        if (!file) {
-          clearWaPhoto();
-          return;
-        }
-        selectedWaPhotoFile = file;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          document.getElementById("waPhotoPreviewImg").src = e.target.result;
-          document.getElementById("waPhotoFileName").textContent = file.name;
-          document
-            .getElementById("waPhotoPreviewBox")
-            .classList.remove("hidden");
-          document.getElementById("waPhotoPreviewBox").classList.add("flex");
-        };
-        reader.readAsDataURL(file);
-        renderWhatsAppTab();
-      }
-
-      function clearWaPhoto() {
-        selectedWaPhotoFile = null;
-        const input = document.getElementById("waPhotoInput");
-        if (input) input.value = "";
-        document.getElementById("waPhotoPreviewImg").src = "";
-        document.getElementById("waPhotoFileName").textContent = "";
-        document.getElementById("waPhotoPreviewBox").classList.add("hidden");
-        document.getElementById("waPhotoPreviewBox").classList.remove("flex");
-        renderWhatsAppTab();
-      }
-
-      function triggerSelectedPhotoDownloadIfAny() {
-        if (!selectedWaPhotoFile) return;
-        const url = URL.createObjectURL(selectedWaPhotoFile);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = selectedWaPhotoFile.name || "whatsapp-photo.jpg";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      }
-
-      function formatEgyptianPhone(rawPhone) {
-        const digits = String(rawPhone || "").replace(/\D/g, "");
-        if (!digits) return "";
-        if (digits.startsWith("20")) return digits;
-        if (digits.startsWith("0")) return "2" + digits;
-        return "20" + digits;
-      }
-
-      function buildWhatsAppUrl(phone, messageText) {
-        const intlPhone = formatEgyptianPhone(phone);
-        if (!intlPhone) return "#";
-        return `https://wa.me/${intlPhone}?text=${encodeURIComponent(messageText)}`;
-      }
-
-      function markMessageSent(key) {
-        triggerSelectedPhotoDownloadIfAny();
-        sentTracker[key] = true;
-        localStorage.setItem("avaPavly_wa_sent", JSON.stringify(sentTracker));
-        renderWhatsAppTab();
-      }
-
-      function getConsecutiveAttendanceCount(memberId) {
-        const allMeetingDates = Array.from(
-          new Set(allAttendance.map((a) => a.date).filter(Boolean)),
-        ).sort();
-        if (allMeetingDates.length === 0) return 0;
-
-        const memberDates = new Set(
-          allAttendance
-            .filter((a) => a.memberId === memberId)
-            .map((a) => a.date),
-        );
-
-        let streak = 0;
-        for (let i = allMeetingDates.length - 1; i >= 0; i--) {
-          if (memberDates.has(allMeetingDates[i])) {
-            streak++;
-          } else {
-            break;
-          }
-        }
-        return streak;
-      }
-
-      function switchTab(tab) {
-        const sections = {
-          scanner: document.getElementById("section-scanner"),
-          report: document.getElementById("section-report"),
-          whatsapp: document.getElementById("section-whatsapp"),
-          members: document.getElementById("section-members"),
-        };
-        const tabs = {
-          scanner: document.getElementById("tab-scanner"),
-          report: document.getElementById("tab-report"),
-          whatsapp: document.getElementById("tab-whatsapp"),
-          members: document.getElementById("tab-members"),
-        };
-
-        if (tab !== "scanner") stopScanner();
-
-        Object.keys(sections).forEach((key) => {
-          if (key === tab) {
-            sections[key].classList.remove("hidden");
-            sections[key].classList.remove("tab-animate");
-            void sections[key].offsetWidth;
-            sections[key].classList.add("tab-animate");
-            tabs[key].className =
-              "py-2.5 px-2 rounded-lg font-bold text-xs sm:text-sm bg-indigo-900 text-white transition";
-          } else {
-            sections[key].classList.add("hidden");
-            tabs[key].className =
-              "py-2.5 px-2 rounded-lg font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition";
-          }
-        });
-
-        if (tab === "report") renderReport();
-        if (tab === "whatsapp") renderWhatsAppTab();
-      }
-
-      // ==================== الشباب ====================
-      function renderMembers() {
-        const membersList = document.getElementById("membersList");
-        membersList.innerHTML = "";
-
-        if (members.length === 0) {
-          membersList.innerHTML = `<p class="text-sm text-slate-400 col-span-2 text-center py-4">لا يوجد شباب مسجلون بعد.</p>`;
-          return;
-        }
-
-        const sortedMembers = [...members].sort((a, b) =>
-          (a.name || "").localeCompare(b.name || "", "ar"),
-        );
-
-        sortedMembers.forEach((member) => {
-          const streak = getConsecutiveAttendanceCount(member.id);
-          const giftBadge =
-            streak >= 4
-              ? `<span class="text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded mr-1">🎁 مستحق هدية (${streak} متتالية)</span>`
-              : "";
-
-          const welcomeMsg = `أهلاً بك يا ${member.name} في أسرة آفا بافلي شباب ثانوي ❤️\nرقم الـ ID الخاص بك لتسجيل الحضور: ${member.id}\nيرجى حفظ صورة كود الـ QR المرفقة لإظهارها عند الدخول.`;
-          const waWelcomeUrl = buildWhatsAppUrl(member.phone, welcomeMsg);
-
-          const card = document.createElement("div");
-          card.className =
-            "border border-slate-200 rounded-xl p-4 flex items-center justify-between gap-3 bg-slate-50";
-          card.innerHTML = `
-            <div>
-              <div class="flex flex-wrap items-center gap-1">
-                <span class="text-xs font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">${member.grade}</span>
-                ${giftBadge}
-              </div>
-              <h3 class="font-bold text-base mt-1">${member.name}</h3>
-              <p class="text-sm text-slate-500" dir="ltr">${member.phone}</p>
-              <p class="text-xs text-slate-400 mt-1">ID: ${member.id}</p>
-              <div class="mt-3 flex flex-wrap gap-2">
-                <button onclick="downloadQR('${member.id}', '${member.name.replace(/'/g, "\\'")}')" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 px-2.5 rounded-md font-semibold transition">
-                  تحميل الـ QR
-                </button>
-                <a href="${waWelcomeUrl}" target="_blank" onclick="downloadQR('${member.id}', '${member.name.replace(/'/g, "\\'")}')" class="text-xs bg-teal-700 hover:bg-teal-800 text-white py-1.5 px-2.5 rounded-md font-semibold transition">
-                  إرسال ID + QR
-                </a>
-                <button onclick="deleteMember('${member.id}', '${member.name.replace(/'/g, "\\'")}')" class="text-xs bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 py-1.5 px-2.5 rounded-md font-semibold transition">
-                  🗑️ حذف
-                </button>
-              </div>
-            </div>
-            <div id="qr-${member.id}" class="bg-white p-2 rounded-lg border shadow-sm shrink-0"></div>
-          `;
-          membersList.appendChild(card);
-
-          new QRCode(document.getElementById(`qr-${member.id}`), {
-            text: member.id,
-            width: 110,
-            height: 110,
-            colorDark: "#000000",
-            colorLight: "#ffffff",
-          });
-        });
-      }
-
-      function showNewMemberWelcomeBanner(member) {
-        const banner = document.getElementById("newMemberWelcomeBanner");
-        const msg = `أهلاً بك يا ${member.name} في أسرة آفا بافلي شباب ثانوي ❤️\nرقم الـ ID الخاص بك لتسجيل الحضور: ${member.id}\nيرجى حفظ صورة كود الـ QR المرفقة لإظهارها عند الدخول.`;
-
-        document.getElementById("welcomeMemberTitle").textContent =
-          `${member.name} (${member.grade})`;
-        document.getElementById("welcomeMemberIdText").textContent =
-          `كود العضوية (ID): ${member.id} • واتساب: ${member.phone}`;
-
-        const dlBtn = document.getElementById("welcomeDownloadQrBtn");
-        dlBtn.onclick = () => downloadQR(member.id, member.name);
-
-        const waLink = document.getElementById("welcomeSendWaLink");
-        waLink.href = buildWhatsAppUrl(member.phone, msg);
-        waLink.onclick = () => downloadQR(member.id, member.name);
-
-        banner.classList.remove("hidden");
-      }
-
-      async function deleteMember(memberId, memberName) {
-        const confirmed = confirm(
-          `هل أنت متأكد من حذف "${memberName}" من قائمة الشباب؟`,
-        );
-        if (!confirmed) return;
-
-        members = members.filter((m) => m.id !== memberId);
-        allAttendance = allAttendance.filter((a) => a.memberId !== memberId);
-        saveLocalCache();
-        renderMembers();
-        renderTodayAttendance();
-        renderReport();
-        renderWhatsAppTab();
-
-        await sendSheetAction(
-          { action: "deleteMember", memberId },
-          `⏳ جاري حذف "${memberName}" من Google Sheets...`,
-          `✅ تم حذف "${memberName}" من Google Sheets`,
-        );
-      }
-
-      const form = document.getElementById("addMemberForm");
-      form.addEventListener("submit", async function (e) {
-        e.preventDefault();
-        const uniqueSuffix = Math.floor(100 + Math.random() * 900);
-        const id = `AP-${Date.now()}-${uniqueSuffix}`;
-        const newMember = {
-          id,
-          name: document.getElementById("memberName").value.trim(),
-          phone: document.getElementById("memberPhone").value.trim(),
-          grade: document.getElementById("memberGrade").value,
-          createdAtMillis: Date.now(),
-        };
-
-        members.push(newMember);
-        members.sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
-        saveLocalCache();
-        renderMembers();
-        renderReport();
-        renderWhatsAppTab();
-        showNewMemberWelcomeBanner(newMember);
-        form.reset();
-
-        await sendSheetAction(
-          { action: "addMember", member: newMember },
-          `⏳ جاري حفظ "${newMember.name}" في Google Sheets...`,
-          `✅ تم حفظ "${newMember.name}" في Google Sheets بنجاح`,
-        );
-      });
-
-      function downloadQR(memberId, name) {
-        const qrCanvas = document.querySelector(`#qr-${memberId} canvas`);
-        if (qrCanvas) {
-          const link = document.createElement("a");
-          link.download = `QR-${name}.png`;
-          link.href = qrCanvas.toDataURL("image/png");
-          link.click();
-        }
-      }
-
-      // ==================== الكاميرا والحضور (فوري بدون انتظار) ====================
-      async function startScanner() {
-        try {
-          if (!html5QrCode) {
-            html5QrCode = new Html5Qrcode("reader");
-          }
-          const cameras = await Html5Qrcode.getCameras();
-          if (!cameras || cameras.length === 0) {
-            showFeedback(
-              "❌ لم يتم العثور على أي كاميرا متصلة بالجهاز.",
-              "error",
-            );
-            return;
-          }
-          const backCamera = cameras.find((c) =>
-            /back|rear|environment/i.test(c.label),
-          );
-          const cameraId = backCamera ? backCamera.id : cameras[0].id;
-
-          document.getElementById("startScanBtn").classList.add("hidden");
-          document.getElementById("stopScanBtn").classList.remove("hidden");
-          showFeedback(
-            "📷 الكاميرا تعمل الآن... وجّه الكود نحو العدسة.",
-            "warning",
-          );
-
-          await html5QrCode.start(
-            cameraId,
-            { fps: 15, qrbox: { width: 220, height: 220 } },
-            onScanSuccess,
-            () => {},
-          );
-        } catch (err) {
-          document.getElementById("startScanBtn").classList.remove("hidden");
-          document.getElementById("stopScanBtn").classList.add("hidden");
-          showFeedback(
-            `❌ تعذر تشغيل الكاميرا: ${err?.message || err}`,
-            "error",
-          );
-        }
-      }
-
-      async function stopScanner() {
-        if (html5QrCode && html5QrCode.isScanning) {
-          await html5QrCode.stop();
-        }
-        document.getElementById("startScanBtn").classList.remove("hidden");
-        document.getElementById("stopScanBtn").classList.add("hidden");
-      }
-
-      function onScanSuccess(decodedText) {
-        if (isScanningCooldown) return;
-        isScanningCooldown = true;
-        setTimeout(() => {
-          isScanningCooldown = false;
-        }, 1500);
-
-        const cleanText = decodedText.trim();
-        const member = members.find((m) => m.id === cleanText);
-
-        if (!member) {
-          showFeedback(`⚠️ كود غير مسجل في الأسرة (${cleanText})`, "error");
-          return;
-        }
-
-        markAttendanceForDate(member, getTodayKey(), true);
-      }
-
-      function markAttendanceForDate(
-        member,
-        dateStr,
-        fromScanner = false,
-      ) {
-        const alreadyPresent = allAttendance.find(
-          (a) => a.memberId === member.id && a.date === dateStr,
-        );
-        if (alreadyPresent) {
-          if (fromScanner) {
-            showFeedback(
-              `ℹ️ ${member.name} مسجل حضور بالفعل اليوم!`,
-              "warning",
-            );
-          }
-          return;
-        }
-
-        const now = new Date();
-        const timeNow = now.toLocaleTimeString("ar-EG", {
-          hour: "2-digit",
-          minute: "2-digit",
-        });
-        const docId = `${dateStr}_${member.id}`;
-
-        const record = {
-          docId,
-          memberId: member.id,
-          name: member.name,
-          grade: member.grade,
-          phone: member.phone,
-          date: dateStr,
-          time: timeNow,
-          timestampMillis: now.getTime(),
-        };
-
-        // تحديث فوري على الشاشة والذاكرة المحلية بدون أي انتظار
-        allAttendance.push(record);
-        saveLocalCache();
-        renderTodayAttendance();
-        renderReport();
-        renderWhatsAppTab();
-
-        if (fromScanner) {
-          const streak = getConsecutiveAttendanceCount(member.id);
-          const giftNote =
-            streak >= 4 ? ` — 🎁 مستحق هدية (${streak} اجتماعات متتالية)` : "";
-          showFeedback(
-            `✅ تم تسجيل حضور: ${member.name} (${timeNow})${giftNote}`,
-            "success",
-          );
-        }
-
-        // إرسال في الخلفية لـ Google Sheets
-        pushAttendanceBackground(record);
-      }
-
-      function removeAttendanceForDate(memberId, dateStr) {
-        const docId = `${dateStr}_${memberId}`;
-        allAttendance = allAttendance.filter(
-          (a) => !(a.memberId === memberId && a.date === dateStr),
-        );
-        saveLocalCache();
-        renderTodayAttendance();
-        renderReport();
-        renderWhatsAppTab();
-        pushRemoveAttendanceBackground(docId);
-      }
-
-      function showFeedback(message, type) {
-        const box = document.getElementById("scanFeedback");
-        box.classList.remove(
-          "hidden",
-          "bg-emerald-100",
-          "text-emerald-800",
-          "bg-rose-100",
-          "text-rose-800",
-          "bg-amber-100",
-          "text-amber-800",
-        );
-        if (type === "success")
-          box.classList.add("bg-emerald-100", "text-emerald-800");
-        if (type === "error") box.classList.add("bg-rose-100", "text-rose-800");
-        if (type === "warning")
-          box.classList.add("bg-amber-100", "text-amber-800");
-        box.textContent = message;
-      }
-
-      function renderTodayAttendance() {
-        const todayKey = getTodayKey();
-        const todayList = allAttendance
-          .filter((a) => a.date === todayKey)
-          .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
-
-        const list = document.getElementById("attendanceList");
-        document.getElementById("attendanceCount").textContent =
-          `${todayList.length} حاضر`;
-
-        if (todayList.length === 0) {
-          list.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">لم يتم تسجيل حضور أي شاب اليوم بعد...</p>`;
-          return;
-        }
-
-        list.innerHTML = todayList
-          .map((item) => {
-            const streak = getConsecutiveAttendanceCount(item.memberId);
-            const giftTag =
-              streak >= 4
-                ? `<span class="text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full mr-1">🎁 هدية</span>`
-                : "";
-            return `
-              <div class="flex items-center justify-between p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl">
-                <div>
-                  <p class="font-bold text-sm text-slate-800">${item.name} ${giftTag}</p>
-                  <p class="text-xs text-slate-500">${item.grade}</p>
-                </div>
-                <span class="text-xs font-bold bg-white text-emerald-700 px-2.5 py-1 rounded-lg border border-emerald-200">
-                  ⏰ ${item.time}
-                </span>
-              </div>
-            `;
-          })
-          .join("");
-      }
-
-      // ==================== التقارير والواتساب ====================
-      function getFilteredAttendanceData() {
-        const selectedDate =
-          document.getElementById("filterDate").value || getTodayKey();
-        const selectedGrade = document.getElementById("filterGrade").value;
-
-        const filteredMembers = members
-          .filter((m) => selectedGrade === "الكل" || m.grade === selectedGrade)
-          .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
-
-        const dateAttendance = allAttendance.filter(
-          (a) => a.date === selectedDate,
-        );
-        const presentIds = new Set(dateAttendance.map((a) => a.memberId));
-
-        const presentMembers = filteredMembers
-          .filter((m) => presentIds.has(m.id))
-          .map((m) => {
-            const rec = dateAttendance.find((a) => a.memberId === m.id);
-            return { ...m, time: rec?.time || "مسجل" };
-          });
-
-        const absentMembers = filteredMembers.filter(
-          (m) => !presentIds.has(m.id),
-        );
-        return {
-          selectedDate,
-          selectedGrade,
-          filteredMembers,
-          presentMembers,
-          absentMembers,
-        };
-      }
-
-      function renderReport() {
-        const { selectedDate, filteredMembers, presentMembers, absentMembers } =
-          getFilteredAttendanceData();
-        const searchQuery = (
-          document.getElementById("searchNameInput")?.value || ""
-        )
-          .trim()
-          .toLowerCase();
-
-        document.getElementById("statTotal").textContent =
-          filteredMembers.length;
-        document.getElementById("statPresent").textContent =
-          presentMembers.length;
-        document.getElementById("statAbsent").textContent =
-          absentMembers.length;
-
-        const visibleAbsent = searchQuery
-          ? absentMembers.filter((m) =>
-              (m.name || "").toLowerCase().includes(searchQuery),
-            )
-          : absentMembers;
-
-        const visiblePresent = searchQuery
-          ? presentMembers.filter((m) =>
-              (m.name || "").toLowerCase().includes(searchQuery),
-            )
-          : presentMembers;
-
-        const absentContainer = document.getElementById("absentList");
-        if (visibleAbsent.length === 0) {
-          absentContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">${searchQuery ? "لا يوجد مطابق للبحث في الغايبين." : "مفيش غايبين في التاريخ والمرحلة دول 🎉"}</p>`;
-        } else {
-          absentContainer.innerHTML = visibleAbsent
-            .map((m) => {
-              const streak = getConsecutiveAttendanceCount(m.id);
-              const giftBadge =
-                streak >= 4
-                  ? `<span class="text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded mr-1">🎁 ${streak} متتالية</span>`
-                  : "";
-              return `
-                <div class="flex items-center justify-between p-3 bg-rose-50/60 border border-rose-200 rounded-xl">
-                  <div>
-                    <p class="font-bold text-sm text-slate-800">${m.name} ${giftBadge}</p>
-                    <p class="text-xs text-slate-500">${m.grade} • <span dir="ltr">${m.phone}</span></p>
-                  </div>
-                  <button onclick="manualAttend('${m.id}', '${selectedDate}')"
-                    class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-semibold">
-                    تسجيل حضور
-                  </button>
-                </div>
-              `;
-            })
-            .join("");
-        }
-
-        const presentContainer = document.getElementById("presentReportList");
-        if (visiblePresent.length === 0) {
-          presentContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">${searchQuery ? "لا يوجد مطابق للبحث في الحاضرين." : "لا يوجد حاضرون في هذا التاريخ."}</p>`;
-        } else {
-          presentContainer.innerHTML = visiblePresent
-            .map((m) => {
-              const streak = getConsecutiveAttendanceCount(m.id);
-              const giftBadge =
-                streak >= 4
-                  ? `<span class="text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded mr-1">🎁 مستحق هدية (${streak})</span>`
-                  : "";
-              return `
-                <div class="flex items-center justify-between p-3 bg-emerald-50/60 border border-emerald-200 rounded-xl">
-                  <div>
-                    <p class="font-bold text-sm text-slate-800">${m.name} ${giftBadge}</p>
-                    <p class="text-xs text-slate-500">${m.grade} • ⏰ ${m.time}</p>
-                  </div>
-                  <button onclick="manualUnattend('${m.id}', '${selectedDate}')"
-                    class="text-xs bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-lg font-semibold">
-                    إلغاء حضور
-                  </button>
-                </div>
-              `;
-            })
-            .join("");
-        }
-      }
-
-      function renderWhatsAppTab() {
-        const { selectedDate, selectedGrade, filteredMembers, absentMembers } =
-          getFilteredAttendanceData();
-        const absTpl = document.getElementById("absenceTemplate").value;
-        const invTpl = document.getElementById("inviteTemplate").value;
-        const photoNote = selectedWaPhotoFile
-          ? " (مع تحميل الصورة المرفقة)"
-          : "";
-
-        document.getElementById("waAbsentSummary").textContent =
-          `التاريخ: ${selectedDate} • المرحلة: ${selectedGrade} • العدد: ${absentMembers.length}`;
-        document.getElementById("waInviteSummary").textContent =
-          `المرحلة: ${selectedGrade} • العدد: ${filteredMembers.length}`;
-
-        const waAbsentBox = document.getElementById("waAbsentList");
-        if (absentMembers.length === 0) {
-          waAbsentBox.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">لا يوجد غايبون لإرسال افتقاد لهم في الفلتر الحالي.</p>`;
-        } else {
-          waAbsentBox.innerHTML = absentMembers
-            .map((m) => {
-              const msg = absTpl.replaceAll("{name}", m.name);
-              const url = buildWhatsAppUrl(m.phone, msg);
-              const trackerKey = `abs_${selectedDate}_${m.id}`;
-              const isSent = !!sentTracker[trackerKey];
-
-              return `
-                <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-rose-50/50 border border-rose-200 rounded-xl">
-                  <div>
-                    <p class="font-bold text-sm text-slate-800">${m.name} <span class="text-xs font-normal text-slate-500">(${m.grade})</span></p>
-                    <p class="text-xs text-slate-500" dir="ltr">${m.phone}</p>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    ${isSent ? `<span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-semibold">✓ تم الإرسال</span>` : ""}
-                    <a href="${url}" target="_blank" onclick="markMessageSent('${trackerKey}')"
-                      class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-bold transition">
-                      إرسال افتقاد واتساب${photoNote}
-                    </a>
-                  </div>
-                </div>
-              `;
-            })
-            .join("");
-        }
-
-        const waInviteBox = document.getElementById("waInviteList");
-        if (filteredMembers.length === 0) {
-          waInviteBox.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">لا يوجد شباب في هذه المرحلة.</p>`;
-        } else {
-          waInviteBox.innerHTML = filteredMembers
-            .map((m) => {
-              const msg = invTpl.replaceAll("{name}", m.name);
-              const url = buildWhatsAppUrl(m.phone, msg);
-              const trackerKey = `inv_${selectedDate}_${m.id}`;
-              const isSent = !!sentTracker[trackerKey];
-
-              return `
-                <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-emerald-50/40 border border-emerald-200 rounded-xl">
-                  <div>
-                    <p class="font-bold text-sm text-slate-800">${m.name} <span class="text-xs font-normal text-slate-500">(${m.grade})</span></p>
-                    <p class="text-xs text-slate-500" dir="ltr">${m.phone}</p>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    ${isSent ? `<span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-semibold">✓ تم الإرسال</span>` : ""}
-                    <a href="${url}" target="_blank" onclick="markMessageSent('${trackerKey}')"
-                      class="text-xs bg-indigo-900 hover:bg-indigo-800 text-white px-3 py-1.5 rounded-lg font-bold transition">
-                      إرسال دعوة واتساب${photoNote}
-                    </a>
-                  </div>
-                </div>
-              `;
-            })
-            .join("");
-        }
-      }
-
-      function manualAttend(memberId, dateStr) {
-        const member = members.find((m) => m.id === memberId);
-        if (member) {
-          markAttendanceForDate(member, dateStr, false);
-        }
-      }
-
-      function manualUnattend(memberId, dateStr) {
-        removeAttendanceForDate(memberId, dateStr);
-      }
-
-      // تشغيل العرض الفوري ثم المزامنة مع Google Sheets
-      renderMembers();
-      renderTodayAttendance();
-      renderReport();
-      renderWhatsAppTab();
-      syncFromSheet(false);
-    </script>
-  </body>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div><label class="text-rose-800">قالب رسالة الافتقاد (للغايبين)</label>
+        <textarea id="absenceTemplate" rows="4" style="background:#FFF5F6;border-color:#FBCFD6">أهلاً يا {name}، وحشتنا النهاردة في اجتماع أسرة آفا بافلي شباب ثانوي ❤️ يارب تكون بخير ومستعدين نشوفك المرة الجاية.</textarea></div>
+      <div><label style="color:var(--navy)">قالب رسالة الدعوة (قبل الاجتماع بيوم)</label>
+        <textarea id="inviteTemplate" rows="4" style="background:#FEF7E0;border-color:var(--gold)">أهلاً يا {name} 🙏 بنفكرك باجتماع أسرة آفا بافلي شباب ثانوي بكرة بإذن ربنا. مستنيينك ويارب يكون يوم بركة!</textarea></div>
+    </div>
+  </div>
+  <div class="card red"><div class="h2"><span style="color:#9F1239">💌 افتقاد الغايبين في التاريخ المحدد</span><span id="waAbsentSummary" class="text-xs font-semibold" style="color:var(--mute)"></span></div><div id="waAbsentList" class="space-y-2.5"></div></div>
+  <div class="card green"><div class="h2"><span style="color:#065F46">📣 دعوة قبل الاجتماع بيوم</span><span id="waInviteSummary" class="text-xs font-semibold" style="color:var(--mute)"></span></div><div id="waInviteList" class="space-y-2.5"></div></div>
+</section>
+
+<!-- الأعضاء -->
+<section id="section-members" class="hidden">
+  <div id="newMemberWelcomeBanner" class="hidden card green mb-6" style="animation:pop .5s var(--ease)">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="chip gr">✅ تم تسجيل عضو جديد بنجاح</span>
+        <h3 id="welcomeMemberTitle" class="text-base font-extrabold mt-2" style="color:var(--navy)"></h3>
+        <p id="welcomeMemberIdText" class="text-xs mt-0.5" style="color:var(--mute)"></p>
+        <p class="text-xs mt-1" style="color:var(--mute)">حمّل صورة الـ QR وأرفقها داخل شات الواتساب بعد فتحه.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="welcomeDownloadQrBtn" class="btn navy">🖼️ تحميل الـ QR</button>
+        <a id="welcomeSendWaLink" href="#" target="_blank" rel="noopener" class="btn green">💬 إرسال ID والترحيب</a>
+        <button type="button" class="btn light" data-act="closeBanner">✕</button>
+      </div>
+    </div>
+  </div>
+  <div class="card mb-6">
+    <div class="h2">إضافة شاب جديد للأسرة</div>
+    <form id="addMemberForm" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+      <div><label>اسم الشاب ثلاثي</label><input type="text" id="memberName" required placeholder="الاسم" /></div>
+      <div><label>رقم الواتساب</label><input type="tel" id="memberPhone" required placeholder="012XXXXXXXX" /></div>
+      <div><label>السنة الدراسية</label><select id="memberGrade"><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select></div>
+      <div><label>تاريخ الميلاد</label><input type="date" id="memberBirthday" /></div>
+      <div class="sm:col-span-2 md:col-span-4"><button type="submit" class="btn navy w-full" style="padding:13px;font-size:14px">+ إضافة شاب جديد</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <div class="h2">كروت الـ QR وإدارة الأعضاء</div>
+    <div id="membersList" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+const SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwxUifwyoV2VoWM5X5qt-4cOGHbHkXodSppOcoLXW9tHAZtOd8K8binSwCTyLg39JDA-w/exec";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const byName = (a, b) => (a.name || "").localeCompare(b.name || "", "ar", { sensitivity: "base" });
+const delay = (i) => `style="animation-delay:${Math.min(i, 14) * 35}ms"`;
+
+let members = load("avaPavly_members_cache", []);
+let allAttendance = load("avaPavly_attendance_cache", []);
+let sentTracker = load("avaPavly_wa_sent", {});
+let html5QrCode = null, cooldown = false, waPhoto = null, deferredInstall = null, currentTab = "scanner", statusTimer = null;
+
+function saveLocalCache() {
+  try {
+    localStorage.setItem("avaPavly_members_cache", JSON.stringify(members));
+    localStorage.setItem("avaPavly_attendance_cache", JSON.stringify(allAttendance));
+  } catch (e) {}
+}
+
+/* ---------- حالة الاتصال ---------- */
+function setStatus(text, type) {
+  const box = $("cloudWriteStatus");
+  const map = { pending: "#3B2F08;color:#FDE68A;border-color:#F59E0B", success: "#052E22;color:#A7F3D0;border-color:#34D399", error: "#4C0519;color:#FECDD3;border-color:#FB7185", info: "#0F172A;color:#E2E8F0;border-color:#64748B" };
+  box.setAttribute("style", "background:" + (map[type] || map.info));
+  box.textContent = text;
+  box.classList.remove("hidden");
+  box.style.animation = "pop .4s";
+  clearTimeout(statusTimer);
+  if (type !== "pending") statusTimer = setTimeout(() => box.classList.add("hidden"), 5000);
+}
+function setDb(ok) {
+  const el = $("dbStatus");
+  el.textContent = ok ? "✅ متصل بـ Google Sheets" : "⚠️ وضع محلي نشط (المزامنة في الخلفية)";
+  el.style.background = ok ? "rgba(5,150,105,.25)" : "rgba(217,119,6,.25)";
+}
+const isSheetConfigured = () => typeof SHEET_WEB_APP_URL === "string" && SHEET_WEB_APP_URL.startsWith("https://script.google.com/macros/s/");
+
+/* ---------- المزامنة ---------- */
+function normalizeMember(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const name = String(raw.name || raw.fullName || raw["الاسم"] || "").trim();
+  const phone = String(raw.phone || raw.mobile || raw.whatsapp || raw["التليفون"] || "").trim();
+  const grade = String(raw.grade || raw.year || raw["السنة"] || "أولى ثانوي").trim();
+  const birthday = String(raw.birthday || raw.birthDate || raw.dob || raw["تاريخ_الميلاد"] || "").trim();
+  const id = String(raw.id || raw.memberId || `AP-${name || "member"}-${phone}`).trim();
+  if (!name && !phone) return null;
+  return { id, name, phone, grade, birthday };
+}
+function applyServerData(data) {
+  if (!data || data.ok === false) throw new Error((data && data.error) || "استجابة غير متوقعة");
+  if (Array.isArray(data.members) && data.members.length) {
+    const server = data.members.map(normalizeMember).filter(Boolean);
+    const ids = new Set(server.map((m) => m.id));
+    const merged = [...server];
+    members.forEach((m) => { const n = normalizeMember(m); if (n && !ids.has(n.id)) merged.push(n); });
+    members = merged.sort(byName);
+  }
+  if (Array.isArray(data.attendance)) {
+    const map = new Map();
+    data.attendance.forEach((i) => i && i.docId && map.set(i.docId, i));
+    allAttendance.forEach((i) => i && i.docId && !map.has(i.docId) && map.set(i.docId, i));
+    allAttendance = [...map.values()];
+  }
+  saveLocalCache();
+  renderAll();
+}
+async function syncFromSheet(banner) {
+  if (!isSheetConfigured()) return setStatus("⚠️ لم يتم وضع رابط Google Sheets بعد", "error");
+  if (banner) setStatus("⏳ جاري سحب أحدث البيانات...", "pending");
+  try {
+    const res = await fetch(SHEET_WEB_APP_URL + "?t=" + Date.now(), { cache: "no-store" });
+    applyServerData(await res.json());
+    setDb(true);
+    if (banner) setStatus("✅ تم تحديث البيانات بنجاح", "success");
+  } catch (e) {
+    setDb(false);
+    if (banner) setStatus("⚠️ تم الاعتماد على النسخة المحلية لحين استجابة الشيت", "info");
+  }
+}
+function pushBackground(query) {
+  if (!isSheetConfigured()) return;
+  fetch(`${SHEET_WEB_APP_URL}?${query}&t=${Date.now()}`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
+}
+async function sendSheetAction(payload, pending, success) {
+  if (!isSheetConfigured()) { setStatus("❌ ضع رابط Google Sheets أولًا", "error"); return false; }
+  setStatus(pending, "pending");
+  try {
+    const res = await fetch(SHEET_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+    applyServerData(await res.json());
+    setDb(true);
+    setStatus(success, "success");
+    return true;
+  } catch (e) {
+    fetch(SHEET_WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) }).catch(() => {});
+    setDb(false);
+    setStatus("💾 تم الحفظ على الجهاز، وأُرسل للشيت (يُنصح بالضغط على تحديث للتأكد)", "info");
+    return true;
+  }
+}
+
+/* ---------- PWA ---------- */
+(function () {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0B1220"/><circle cx="96" cy="96" r="62" fill="none" stroke="#C9A227" stroke-width="6"/><text x="96" y="114" text-anchor="middle" fill="#F8FAFC" font-family="Arial" font-size="56" font-weight="bold">AP</text></svg>`;
+  const icon = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  const m = { name: "أسرة آفا بافلي - شباب ثانوي", short_name: "آفا بافلي", start_url: location.protocol.startsWith("http") ? location.href : "./", display: "standalone", background_color: "#FBF9F3", theme_color: "#0B1220", dir: "rtl", lang: "ar",
+    icons: [{ src: icon, sizes: "192x192", type: "image/svg+xml" }, { src: icon, sizes: "512x512", type: "image/svg+xml" }] };
+  const l = document.createElement("link");
+  l.rel = "manifest";
+  l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/manifest+json" }));
+  document.head.appendChild(l);
+})();
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; $("installAppBtn").classList.remove("hidden"); });
+
+/* ---------- أدوات ---------- */
+function getTodayKey() {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+}
+function formatBirthday(str) {
+  if (!str) return { text: "غير مسجل", badge: "" };
+  const [y, m, d] = String(str).slice(0, 10).split("-");
+  if (!y || !m || !d) return { text: esc(str), badge: "" };
+  const now = new Date(), cm = String(now.getMonth() + 1).padStart(2, "0"), cd = String(now.getDate()).padStart(2, "0");
+  let badge = "";
+  if (m === cm && d === cd) badge = `<span class="chip gift">🎂 عيد ميلاده اليوم!</span>`;
+  else if (m === cm) badge = `<span class="chip g">🎈 شهر ميلاده</span>`;
+  return { text: `${d}/${m}/${y}`, badge };
+}
+const totalAttended = (id) => new Set(allAttendance.filter((a) => a.memberId === id && a.date).map((a) => a.date)).size;
+function streakOf(id) {
+  const dates = [...new Set(allAttendance.map((a) => a.date).filter(Boolean))].sort();
+  const mine = new Set(allAttendance.filter((a) => a.memberId === id).map((a) => a.date));
+  let s = 0;
+  for (let i = dates.length - 1; i >= 0 && mine.has(dates[i]); i--) s++;
+  return s;
+}
+const giftChip = (s, label) => (s >= 4 ? `<span class="chip gift">🎁 ${label || "مستحق هدية"} (${s})</span>` : "");
+function waUrl(phone, text) {
+  let d = String(phone || "").replace(/\D/g, "");
+  if (!d) return "#";
+  if (d.startsWith("00")) d = d.slice(2);
+  else if (d.startsWith("0")) d = "20" + d.slice(1);
+  else if (!d.startsWith("20")) d = "20" + d;
+  return `https://wa.me/${d}?text=${encodeURIComponent(text)}`;
+}
+function copyText(text, label) {
+  if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+  setStatus(`📋 تم نسخ ${label}: ${text}`, "info");
+}
+function qrDataUrl(text) {
+  const box = document.createElement("div");
+  new QRCode(box, { text, width: 360, height: 360, colorDark: "#000", colorLight: "#fff" });
+  const c = box.querySelector("canvas");
+  return c ? c.toDataURL("image/png") : (box.querySelector("img") || {}).src;
+}
+function downloadQR(id, name) {
+  const url = qrDataUrl(id);
+  if (!url) return;
+  const a = document.createElement("a");
+  a.download = `QR-${name}.png`; a.href = url; a.click();
+}
+function downloadWaPhoto() {
+  if (!waPhoto) return;
+  const url = URL.createObjectURL(waPhoto), a = document.createElement("a");
+  a.href = url; a.download = waPhoto.name || "photo.jpg";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+const welcomeMsg = (m) => `أهلاً بك يا ${m.name} في أسرة آفا بافلي شباب ثانوي ❤️\nرقم الـ ID الخاص بك لتسجيل الحضور: ${m.id}\nيرجى حفظ صورة كود الـ QR المرفقة لإظهارها عند الدخول.`;
+
+/* ---------- التبويبات ---------- */
+function switchTab(tab) {
+  currentTab = tab;
+  if (tab !== "scanner") stopScanner();
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  ["scanner", "report", "directory", "whatsapp", "members"].forEach((k) => {
+    const s = $("section-" + k);
+    if (k === tab) { s.classList.remove("hidden", "tab-animate"); void s.offsetWidth; s.classList.add("tab-animate"); }
+    else s.classList.add("hidden");
+  });
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function renderAll() {
+  renderTodayAttendance();
+  if (currentTab === "report") renderReport();
+  if (currentTab === "directory") renderDirectory();
+  if (currentTab === "whatsapp") renderWhatsAppTab();
+  if (currentTab === "members") renderMembers();
+}
+
+/* ---------- العرض ---------- */
+function renderDirectory() {
+  const q = $("directorySearchInput").value.trim().toLowerCase(), g = $("directoryGradeFilter").value;
+  const cm = String(new Date().getMonth() + 1).padStart(2, "0");
+  $("directoryCountBadge").textContent = `${members.length} اسم`;
+  $("directoryBirthdaysBadge").textContent = `🎂 أعياد ميلاد الشهر: ${members.filter((m) => String(m.birthday || "").slice(5, 7) === cm).length}`;
+  const list = members.filter((m) => (g === "الكل" || m.grade === g) && (!q || (m.name || "").toLowerCase().includes(q) || (m.phone || "").includes(q))).sort(byName);
+  $("directoryList").innerHTML = list.length ? list.map((m, i) => {
+    const b = formatBirthday(m.birthday);
+    return `<div class="row item" ${delay(i)}>
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2"><span class="chip n">${i + 1}</span><h3 class="font-extrabold" style="color:var(--navy)">${esc(m.name) || "بدون اسم"}</h3><span class="chip b">${esc(m.grade)}</span>${giftChip(streakOf(m.id))}${b.badge}</div>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs sm:text-sm" style="color:#475569">
+          <span>📱 <strong dir="ltr">${esc(m.phone) || "-"}</strong> ${m.phone ? `<button type="button" class="btn light" data-act="copy" data-v="${esc(m.phone)}">نسخ</button>` : ""}</span>
+          <span>🎂 <strong>${b.text}</strong></span>
+          <span>✅ إجمالي الحضور: <strong class="text-emerald-700">${totalAttended(m.id)} اجتماع</strong></span>
+        </div></div>
+      <a href="${waUrl(m.phone, `أهلاً يا ${m.name || ""} 🙏`)}" target="_blank" rel="noopener" class="btn green">واتساب</a></div>`;
+  }).join("") : `<p class="text-sm text-slate-400 text-center py-6">لا توجد أسماء ظاهرة. أضف أعضاء أو اضغط «تحديث البيانات الآن».</p>`;
+}
+
+function renderMembers() {
+  const box = $("membersList");
+  if (!members.length) { box.innerHTML = `<p class="text-sm text-slate-400 col-span-2 text-center py-4">لا يوجد شباب مسجلون بعد.</p>`; return; }
+  box.innerHTML = "";
+  members.slice().sort(byName).forEach((m, i) => {
+    const b = formatBirthday(m.birthday), card = document.createElement("div");
+    card.className = "row item"; card.style.animationDelay = Math.min(i, 14) * 35 + "ms";
+    card.innerHTML = `<div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-1"><span class="chip b">${esc(m.grade)}</span>${giftChip(streakOf(m.id))}</div>
+      <h3 class="font-extrabold mt-1">${esc(m.name)}</h3>
+      <p class="text-sm" style="color:var(--mute)" dir="ltr">${esc(m.phone)}</p>
+      <p class="text-xs mt-0.5">🎂 ${b.text} • ✅ حضوره: <strong>${totalAttended(m.id)}</strong></p>
+      <p class="text-[11px] text-slate-400 mt-0.5 break-all">ID: ${esc(m.id)}</p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button type="button" class="btn green" data-act="qr" data-id="${esc(m.id)}">تحميل الـ QR</button>
+        <a href="${waUrl(m.phone, welcomeMsg(m))}" target="_blank" rel="noopener" class="btn navy" data-act="qr" data-id="${esc(m.id)}">إرسال ID + QR</a>
+        <button type="button" class="btn ghost" data-act="del" data-id="${esc(m.id)}">🗑️ حذف</button>
+      </div></div><div class="qrbox bg-white p-2 rounded-2xl border shadow-md shrink-0"></div>`;
+    box.appendChild(card);
+    new QRCode(card.querySelector(".qrbox"), { text: m.id, width: 104, height: 104, colorDark: "#000", colorLight: "#fff" });
+  });
+}
+
+function renderTodayAttendance() {
+  const today = getTodayKey();
+  const list = allAttendance.filter((a) => a.date === today).sort(byName);
+  $("attendanceCount").textContent = `${list.length} حاضر`;
+  $("attendanceList").innerHTML = list.length ? list.map((a, i) => `<div class="row g item" ${delay(i)}>
+    <div><p class="font-bold text-sm">${esc(a.name)} ${giftChip(streakOf(a.memberId), "هدية")}</p><p class="text-xs" style="color:var(--mute)">${esc(a.grade)}</p></div>
+    <span class="chip gr">⏰ ${esc(a.time)}</span></div>`).join("")
+    : `<p class="text-sm text-slate-400 text-center py-4">لم يتم تسجيل حضور أي شاب اليوم بعد...</p>`;
+}
+
+function getFiltered() {
+  const date = $("filterDate").value || getTodayKey(), grade = $("filterGrade").value;
+  const fm = members.filter((m) => grade === "الكل" || m.grade === grade).sort(byName);
+  const rec = allAttendance.filter((a) => a.date === date);
+  const ids = new Set(rec.map((a) => a.memberId));
+  return {
+    date, grade, fm,
+    present: fm.filter((m) => ids.has(m.id)).map((m) => ({ ...m, time: (rec.find((a) => a.memberId === m.id) || {}).time || "مسجل" })),
+    absent: fm.filter((m) => !ids.has(m.id)),
+  };
+}
+
+function renderReport() {
+  const d = getFiltered(), q = $("searchNameInput").value.trim().toLowerCase();
+  $("statTotal").textContent = d.fm.length; $("statPresent").textContent = d.present.length; $("statAbsent").textContent = d.absent.length;
+  const f = (arr) => (q ? arr.filter((m) => (m.name || "").toLowerCase().includes(q)) : arr);
+  const abs = f(d.absent), pre = f(d.present);
+  $("absentList").innerHTML = abs.length ? abs.map((m, i) => `<div class="row r item" ${delay(i)}>
+    <div><p class="font-bold text-sm">${esc(m.name)} ${giftChip(streakOf(m.id), "")}</p><p class="text-xs" style="color:var(--mute)">${esc(m.grade)} • <span dir="ltr">${esc(m.phone)}</span></p></div>
+    <button type="button" class="btn green" data-act="attend" data-id="${esc(m.id)}" data-date="${d.date}">تسجيل حضور</button></div>`).join("")
+    : `<p class="text-xs text-slate-400 text-center py-4">${q ? "لا يوجد مطابق للبحث." : "مفيش غايبين في التاريخ والمرحلة دول 🎉"}</p>`;
+  $("presentReportList").innerHTML = pre.length ? pre.map((m, i) => `<div class="row g item" ${delay(i)}>
+    <div><p class="font-bold text-sm">${esc(m.name)} ${giftChip(streakOf(m.id))}</p><p class="text-xs" style="color:var(--mute)">${esc(m.grade)} • ⏰ ${esc(m.time)}</p></div>
+    <button type="button" class="btn ghost" data-act="unattend" data-id="${esc(m.id)}" data-date="${d.date}">إلغاء حضور</button></div>`).join("")
+    : `<p class="text-xs text-slate-400 text-center py-4">${q ? "لا يوجد مطابق للبحث." : "لا يوجد حاضرون في هذا التاريخ."}</p>`;
+}
+
+function renderWhatsAppTab() {
+  const d = getFiltered(), abs = $("absenceTemplate").value, inv = $("inviteTemplate").value, note = waPhoto ? " + الصورة" : "";
+  $("waAbsentSummary").textContent = `التاريخ: ${d.date} • المرحلة: ${d.grade} • العدد: ${d.absent.length}`;
+  $("waInviteSummary").textContent = `المرحلة: ${d.grade} • العدد: ${d.fm.length}`;
+  const row = (m, tpl, prefix, cls, btn, label, i) => {
+    const key = `${prefix}_${d.date}_${m.id}`;
+    return `<div class="row ${cls} item" ${delay(i)}>
+      <div><p class="font-bold text-sm">${esc(m.name)} <span class="text-xs font-normal text-slate-500">(${esc(m.grade)})</span></p><p class="text-xs text-slate-500" dir="ltr">${esc(m.phone)}</p></div>
+      <div class="flex items-center gap-2">${sentTracker[key] ? `<span class="chip gr">✓ تم الإرسال</span>` : ""}
+      <a href="${waUrl(m.phone, tpl.replaceAll("{name}", m.name))}" target="_blank" rel="noopener" class="btn ${btn}" data-act="sent" data-key="${esc(key)}">${label}${note}</a></div></div>`;
+  };
+  $("waAbsentList").innerHTML = d.absent.length ? d.absent.map((m, i) => row(m, abs, "abs", "r", "green", "إرسال افتقاد", i)).join("") : `<p class="text-xs text-slate-400 text-center py-4">لا يوجد غايبون لإرسال افتقاد لهم.</p>`;
+  $("waInviteList").innerHTML = d.fm.length ? d.fm.map((m, i) => row(m, inv, "inv", "g", "navy", "إرسال دعوة", i)).join("") : `<p class="text-xs text-slate-400 text-center py-4">لا يوجد شباب في هذه المرحلة.</p>`;
+}
+
+/* ---------- الحضور ---------- */
+function showFeedback(msg, type) {
+  const b = $("scanFeedback"), c = { success: "#DCFCE7;color:#166534", error: "#FFE4E6;color:#9F1239", warning: "#FEF3C7;color:#92400E" }[type];
+  b.setAttribute("style", "background:" + c); b.classList.remove("hidden"); b.textContent = msg; b.style.animation = "pop .4s";
+}
+function markAttendance(member, date, fromScanner) {
+  if (allAttendance.some((a) => a.memberId === member.id && a.date === date)) {
+    if (fromScanner) showFeedback(`ℹ️ ${member.name} مسجل حضور بالفعل اليوم!`, "warning");
+    return;
+  }
+  const now = new Date(), time = now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+  const rec = { docId: `${date}_${member.id}`, memberId: member.id, name: member.name, grade: member.grade, phone: member.phone, date, time, timestampMillis: now.getTime() };
+  allAttendance.push(rec); saveLocalCache(); renderAll();
+  if (fromScanner) {
+    const s = streakOf(member.id);
+    showFeedback(`✅ تم تسجيل حضور: ${member.name} (${time}) • إجمالي حضوره: ${totalAttended(member.id)}${s >= 4 ? ` — 🎁 مستحق هدية (${s} متتالية)` : ""}`, "success");
+    if (navigator.vibrate) navigator.vibrate(80);
+  }
+  pushBackground(`action=markAttendance&payload=${encodeURIComponent(JSON.stringify(rec))}`);
+}
+function unmark(memberId, date) {
+  allAttendance = allAttendance.filter((a) => !(a.memberId === memberId && a.date === date));
+  saveLocalCache(); renderAll();
+  pushBackground(`action=removeAttendance&docId=${encodeURIComponent(date + "_" + memberId)}`);
+}
+function onScanSuccess(text) {
+  if (cooldown) return;
+  cooldown = true; setTimeout(() => (cooldown = false), 1500);
+  const id = text.trim(), m = members.find((x) => x.id === id);
+  if (!m) return showFeedback(`⚠️ كود غير مسجل في الأسرة (${id})`, "error");
+  markAttendance(m, getTodayKey(), true);
+}
+async function startScanner() {
+  try {
+    if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+    const cams = await Html5Qrcode.getCameras();
+    if (!cams || !cams.length) return showFeedback("❌ لم يتم العثور على أي كاميرا.", "error");
+    const cam = cams.find((c) => /back|rear|environment/i.test(c.label)) || cams[0];
+    $("startScanBtn").classList.add("hidden"); $("stopScanBtn").classList.remove("hidden");
+    showFeedback("📷 الكاميرا تعمل الآن... وجّه الكود نحو العدسة.", "warning");
+    await html5QrCode.start(cam.id, { fps: 15, qrbox: { width: 220, height: 220 } }, onScanSuccess, () => {});
+  } catch (e) {
+    $("startScanBtn").classList.remove("hidden"); $("stopScanBtn").classList.add("hidden");
+    showFeedback(`❌ تعذر تشغيل الكاميرا (يلزم HTTPS وإذن الكاميرا): ${e && e.message ? e.message : e}`, "error");
+  }
+}
+async function stopScanner() {
+  try { if (html5QrCode && html5QrCode.isScanning) await html5QrCode.stop(); } catch (e) {}
+  $("startScanBtn").classList.remove("hidden"); $("stopScanBtn").classList.add("hidden");
+}
+
+/* ---------- الأعضاء ---------- */
+function showWelcome(m) {
+  $("welcomeMemberTitle").textContent = `${m.name} (${m.grade})`;
+  $("welcomeMemberIdText").textContent = `كود العضوية: ${m.id} • واتساب: ${m.phone} • الميلاد: ${formatBirthday(m.birthday).text.replace(/<[^>]*>/g, "")}`;
+  $("welcomeDownloadQrBtn").onclick = () => downloadQR(m.id, m.name);
+  const a = $("welcomeSendWaLink"); a.href = waUrl(m.phone, welcomeMsg(m)); a.onclick = () => downloadQR(m.id, m.name);
+  $("newMemberWelcomeBanner").classList.remove("hidden");
+}
+$("addMemberForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const m = { id: `AP-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`, name: $("memberName").value.trim(), phone: $("memberPhone").value.trim(), grade: $("memberGrade").value, birthday: $("memberBirthday").value || "", createdAtMillis: Date.now() };
+  members.push(m); members.sort(byName); saveLocalCache(); renderAll(); showWelcome(m); e.target.reset();
+  await sendSheetAction({ action: "addMember", member: m }, `⏳ جاري حفظ "${m.name}"...`, `✅ تم حفظ "${m.name}" في Google Sheets`);
+});
+
+/* ---------- الأحداث ---------- */
+document.addEventListener("click", async (e) => {
+  const tab = e.target.closest("[data-tab]");
+  if (tab) return switchTab(tab.dataset.tab);
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const { act, id, date, key, v } = el.dataset;
+  if (act === "sync") syncFromSheet(true);
+  else if (act === "install") { if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; $("installAppBtn").classList.add("hidden"); } }
+  else if (act === "startScan") startScanner();
+  else if (act === "stopScan") stopScanner();
+  else if (act === "copy") copyText(v, "رقم التليفون");
+  else if (act === "attend") { const m = members.find((x) => x.id === id); if (m) markAttendance(m, date, false); }
+  else if (act === "unattend") unmark(id, date);
+  else if (act === "clearPhoto") clearPhoto();
+  else if (act === "closeBanner") $("newMemberWelcomeBanner").classList.add("hidden");
+  else if (act === "qr") { const m = members.find((x) => x.id === id); if (m) downloadQR(m.id, m.name); }
+  else if (act === "sent") {
+    downloadWaPhoto(); sentTracker[key] = true;
+    try { localStorage.setItem("avaPavly_wa_sent", JSON.stringify(sentTracker)); } catch (_) {}
+    setTimeout(renderWhatsAppTab, 400); /* تأخير حتى لا يتعطل فتح الواتساب */
+  } else if (act === "del") {
+    const m = members.find((x) => x.id === id); if (!m) return;
+    if (!confirm(`هل أنت متأكد من حذف "${m.name}" من قائمة الشباب؟`)) return;
+    members = members.filter((x) => x.id !== id); allAttendance = allAttendance.filter((a) => a.memberId !== id);
+    saveLocalCache(); renderAll();
+    await sendSheetAction({ action: "deleteMember", memberId: id }, `⏳ جاري حذف "${m.name}"...`, `✅ تم حذف "${m.name}"`);
+  }
+});
+["filterDate", "filterGrade"].forEach((i) => $(i).addEventListener("change", renderAll));
+$("searchNameInput").addEventListener("input", renderReport);
+$("directorySearchInput").addEventListener("input", renderDirectory);
+$("directoryGradeFilter").addEventListener("change", renderDirectory);
+
+const tplA = localStorage.getItem("avaPavly_absence_tpl"), tplI = localStorage.getItem("avaPavly_invite_tpl");
+if (tplA) $("absenceTemplate").value = tplA;
+if (tplI) $("inviteTemplate").value = tplI;
+["absenceTemplate", "inviteTemplate"].forEach((i) => $(i).addEventListener("input", () => {
+  localStorage.setItem("avaPavly_absence_tpl", $("absenceTemplate").value);
+  localStorage.setItem("avaPavly_invite_tpl", $("inviteTemplate").value);
+  renderWhatsAppTab();
+}));
+function clearPhoto() {
+  waPhoto = null; $("waPhotoInput").value = ""; $("waPhotoPreviewImg").src = ""; $("waPhotoFileName").textContent = "";
+  $("waPhotoPreviewBox").classList.add("hidden"); $("waPhotoPreviewBox").classList.remove("flex"); renderWhatsAppTab();
+}
+$("waPhotoInput").addEventListener("change", (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return clearPhoto();
+  waPhoto = f;
+  const r = new FileReader();
+  r.onload = (ev) => { $("waPhotoPreviewImg").src = ev.target.result; $("waPhotoFileName").textContent = f.name; $("waPhotoPreviewBox").classList.remove("hidden"); $("waPhotoPreviewBox").classList.add("flex"); };
+  r.readAsDataURL(f); renderWhatsAppTab();
+});
+
+$("filterDate").value = getTodayKey();
+renderAll();
+syncFromSheet(false);
+</script>
+</body>
 </html>
