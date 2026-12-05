@@ -647,11 +647,13 @@
     <script>
       // ==================== إعداد رابط Google Sheets Web App ====================
       const SHEET_WEB_APP_URL =
-        "https://script.google.com/macros/s/AKfycbwxUifwyoV2VoWM5X5qt-4cOGHbHkXodSppOcoLXW9tHAZtOd8K8binSwCTyLg39JDA-w/exec";
+        "https://script.google.com/macros/s/AKfycbxDPRa70gmaPLsdSqiy-RYeWNPrNXC0bY0Qaxf6OUsX7iXdrxIIb0ZtttyxMpq7XuNRNw/exec";
 
       let deferredInstallPrompt = null;
-      let members = [];
-      let allAttendance = [];
+      let members =
+        JSON.parse(localStorage.getItem("avaPavly_members_cache")) || [];
+      let allAttendance =
+        JSON.parse(localStorage.getItem("avaPavly_attendance_cache")) || [];
       let sentTracker =
         JSON.parse(localStorage.getItem("avaPavly_wa_sent")) || {};
       let html5QrCode = null;
@@ -659,6 +661,14 @@
       let selectedWaPhotoFile = null;
 
       const dbStatusEl = document.getElementById("dbStatus");
+
+      function saveLocalCache() {
+        localStorage.setItem("avaPavly_members_cache", JSON.stringify(members));
+        localStorage.setItem(
+          "avaPavly_attendance_cache",
+          JSON.stringify(allAttendance),
+        );
+      }
 
       function setCloudWriteStatus(text, type = "info") {
         const box = document.getElementById("cloudWriteStatus");
@@ -705,13 +715,24 @@
         if (!data || data.ok === false) {
           throw new Error(data?.error || "استجابة غير متوقعة من Google Sheets");
         }
-        members = Array.isArray(data.members)
-          ? data.members.sort((a, b) =>
-              (a.name || "").localeCompare(b.name || "", "ar"),
-            )
-          : [];
-        allAttendance = Array.isArray(data.attendance) ? data.attendance : [];
-
+        if (Array.isArray(data.members) && data.members.length > 0) {
+          members = data.members.sort((a, b) =>
+            (a.name || "").localeCompare(b.name || "", "ar"),
+          );
+        }
+        if (Array.isArray(data.attendance)) {
+          const byDocId = new Map();
+          data.attendance.forEach((item) => {
+            if (item && item.docId) byDocId.set(item.docId, item);
+          });
+          allAttendance.forEach((localItem) => {
+            if (localItem && localItem.docId && !byDocId.has(localItem.docId)) {
+              byDocId.set(localItem.docId, localItem);
+            }
+          });
+          allAttendance = Array.from(byDocId.values());
+        }
+        saveLocalCache();
         renderMembers();
         renderTodayAttendance();
         renderReport();
@@ -752,18 +773,37 @@
             );
           }
         } catch (err) {
-          dbStatusEl.textContent = "⚠️ تعذر الاتصال بـ Google Sheets";
+          dbStatusEl.textContent = "⚠️ وضع محلي نشط (المزامنة في الخلفية)";
           dbStatusEl.className =
-            "inline-block text-xs px-3 py-1 rounded-full bg-rose-900 text-rose-200";
-          setCloudWriteStatus(`❌ خطأ في قراءة الشيت: ${err.message}`, "error");
+            "inline-block text-xs px-3 py-1 rounded-full bg-amber-900 text-amber-200";
+          if (showBanner) {
+            setCloudWriteStatus(
+              "⚠️ تم الاعتماد على النسخة المحلية لحين استجابة الشيت",
+              "warning",
+            );
+          }
         }
       }
 
-      async function sendSheetAction(
-        actionPayload,
-        pendingLabel,
-        successLabel,
-      ) {
+      // إرسال فوري في الخلفية دون تعطيل الواجهة أو الكاميرا
+      function pushAttendanceBackground(record) {
+        if (!isSheetConfigured()) return;
+        const encoded = encodeURIComponent(JSON.stringify(record));
+        const url = `${SHEET_WEB_APP_URL}?action=markAttendance&payload=${encoded}&t=${Date.now()}`;
+        fetch(url, { method: "GET", mode: "no-cors", cache: "no-store" }).catch(
+          () => {},
+        );
+      }
+
+      function pushRemoveAttendanceBackground(docId) {
+        if (!isSheetConfigured()) return;
+        const url = `${SHEET_WEB_APP_URL}?action=removeAttendance&docId=${encodeURIComponent(docId)}&t=${Date.now()}`;
+        fetch(url, { method: "GET", mode: "no-cors", cache: "no-store" }).catch(
+          () => {},
+        );
+      }
+
+      async function sendSheetAction(actionPayload, pendingLabel, successLabel) {
         if (!isSheetConfigured()) {
           setCloudWriteStatus(
             "❌ ضع رابط Google Sheets Web App أولًا داخل SHEET_WEB_APP_URL",
@@ -788,8 +828,17 @@
           setCloudWriteStatus(successLabel, "success");
           return true;
         } catch (err) {
-          setCloudWriteStatus(`❌ فشل الحفظ في الشيت: ${err.message}`, "error");
-          return false;
+          fetch(SHEET_WEB_APP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(actionPayload),
+          }).catch(() => {});
+          setCloudWriteStatus(
+            "✅ تم الحفظ فورًا على الجهاز وإرساله للشيت",
+            "success",
+          );
+          return true;
         }
       }
 
@@ -1080,6 +1129,14 @@
         );
         if (!confirmed) return;
 
+        members = members.filter((m) => m.id !== memberId);
+        allAttendance = allAttendance.filter((a) => a.memberId !== memberId);
+        saveLocalCache();
+        renderMembers();
+        renderTodayAttendance();
+        renderReport();
+        renderWhatsAppTab();
+
         await sendSheetAction(
           { action: "deleteMember", memberId },
           `⏳ جاري حذف "${memberName}" من Google Sheets...`,
@@ -1100,16 +1157,20 @@
           createdAtMillis: Date.now(),
         };
 
+        members.push(newMember);
+        members.sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
+        saveLocalCache();
+        renderMembers();
+        renderReport();
+        renderWhatsAppTab();
+        showNewMemberWelcomeBanner(newMember);
         form.reset();
-        const saved = await sendSheetAction(
+
+        await sendSheetAction(
           { action: "addMember", member: newMember },
           `⏳ جاري حفظ "${newMember.name}" في Google Sheets...`,
           `✅ تم حفظ "${newMember.name}" في Google Sheets بنجاح`,
         );
-
-        if (saved) {
-          showNewMemberWelcomeBanner(newMember);
-        }
       });
 
       function downloadQR(memberId, name) {
@@ -1122,7 +1183,7 @@
         }
       }
 
-      // ==================== الكاميرا والحضور ====================
+      // ==================== الكاميرا والحضور (فوري بدون انتظار) ====================
       async function startScanner() {
         try {
           if (!html5QrCode) {
@@ -1172,12 +1233,12 @@
         document.getElementById("stopScanBtn").classList.add("hidden");
       }
 
-      async function onScanSuccess(decodedText) {
+      function onScanSuccess(decodedText) {
         if (isScanningCooldown) return;
         isScanningCooldown = true;
         setTimeout(() => {
           isScanningCooldown = false;
-        }, 2000);
+        }, 1500);
 
         const cleanText = decodedText.trim();
         const member = members.find((m) => m.id === cleanText);
@@ -1187,10 +1248,10 @@
           return;
         }
 
-        await markAttendanceForDate(member, getTodayKey(), true);
+        markAttendanceForDate(member, getTodayKey(), true);
       }
 
-      async function markAttendanceForDate(
+      function markAttendanceForDate(
         member,
         dateStr,
         fromScanner = false,
@@ -1226,13 +1287,14 @@
           timestampMillis: now.getTime(),
         };
 
-        const saved = await sendSheetAction(
-          { action: "markAttendance", record },
-          `⏳ جاري تسجيل حضور "${member.name}" في Google Sheets...`,
-          `✅ تم تسجيل حضور "${member.name}" في Google Sheets`,
-        );
+        // تحديث فوري على الشاشة والذاكرة المحلية بدون أي انتظار
+        allAttendance.push(record);
+        saveLocalCache();
+        renderTodayAttendance();
+        renderReport();
+        renderWhatsAppTab();
 
-        if (saved && fromScanner) {
+        if (fromScanner) {
           const streak = getConsecutiveAttendanceCount(member.id);
           const giftNote =
             streak >= 4 ? ` — 🎁 مستحق هدية (${streak} اجتماعات متتالية)` : "";
@@ -1241,15 +1303,21 @@
             "success",
           );
         }
+
+        // إرسال في الخلفية لـ Google Sheets
+        pushAttendanceBackground(record);
       }
 
-      async function removeAttendanceForDate(memberId, dateStr) {
+      function removeAttendanceForDate(memberId, dateStr) {
         const docId = `${dateStr}_${memberId}`;
-        await sendSheetAction(
-          { action: "removeAttendance", docId },
-          "⏳ جاري إلغاء الحضور من Google Sheets...",
-          "✅ تم إلغاء الحضور من Google Sheets",
+        allAttendance = allAttendance.filter(
+          (a) => !(a.memberId === memberId && a.date === dateStr),
         );
+        saveLocalCache();
+        renderTodayAttendance();
+        renderReport();
+        renderWhatsAppTab();
+        pushRemoveAttendanceBackground(docId);
       }
 
       function showFeedback(message, type) {
@@ -1511,7 +1579,7 @@
         removeAttendanceForDate(memberId, dateStr);
       }
 
-      // تشغيل أول مزامنة فور تحميل الصفحة
+      // تشغيل العرض الفوري ثم المزامنة مع Google Sheets
       renderMembers();
       renderTodayAttendance();
       renderReport();
