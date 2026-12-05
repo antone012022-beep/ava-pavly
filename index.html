@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0F172A" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
@@ -18,8 +18,6 @@
       src="https://unpkg.com/html5-qrcode"
       type="text/javascript"
     ></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap");
@@ -41,8 +39,7 @@
       .tab-animate {
         animation: tabFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
-    </style>
-    <style>
+
       :root {
         --navy-1: #0f172a;
         --navy-2: #1e293b;
@@ -55,19 +52,24 @@
         --green-dark: #047857;
       }
 
-      /* الخلفية والنصوص */
       body {
-        background: var(--page-bg) !important;
+        background-color: #f8fafc !important;
+        background-image:
+          radial-gradient(
+            circle at 0% 0%,
+            rgba(197, 155, 39, 0.14) 0,
+            transparent 38%
+          ),
+          radial-gradient(
+            circle at 100% 100%,
+            rgba(30, 41, 59, 0.12) 0,
+            transparent 42%
+          ),
+          linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%) !important;
+        background-attachment: fixed !important;
         color: var(--text-main) !important;
-      }
-      .text-slate-800 {
-        color: var(--text-main) !important;
-      }
-      .text-indigo-950 {
-        color: var(--navy-2) !important;
       }
 
-      /* الهيدر: تدرج كحلي + خط ذهبي */
       header.bg-indigo-950 {
         background: linear-gradient(
           135deg,
@@ -80,7 +82,6 @@
         color: #e7d3a0 !important;
       }
 
-      /* الأزرار النشطة (التابات + الحفظ + الدعوة) */
       .bg-indigo-900 {
         background: linear-gradient(
           135deg,
@@ -99,28 +100,31 @@
         background: var(--navy-2) !important;
       }
 
-      /* حالة الاتصال بقاعدة البيانات */
       #dbStatus {
         border: 1px solid var(--gold);
       }
 
-      /* الكروت */
-      .bg-white.rounded-2xl,
-      .bg-white.rounded-xl {
-        background: #ffffff !important;
+      .bg-white.rounded-2xl {
+        background: linear-gradient(
+          180deg,
+          #f7f5ff 0%,
+          #ece8fa 100%
+        ) !important;
+        border: 1px solid #d4ccf0 !important;
+        border-top: 3px solid #c59b27 !important;
         box-shadow:
           0 1px 3px rgba(15, 23, 42, 0.08),
           0 1px 2px rgba(15, 23, 42, 0.04);
       }
-      .border-slate-200,
-      .border-slate-300 {
-        border-color: var(--card-border) !important;
+      .bg-white.rounded-xl {
+        background: #f7f5ff !important;
+        border-color: #d4ccf0 !important;
       }
-      .bg-white.rounded-2xl {
-        border-top: 3px solid var(--gold);
+      .bg-slate-50 {
+        background: #e6e1f7 !important;
+        border-color: #d4ccf0 !important;
       }
 
-      /* اللون المميز (الذهبي) للشارات والكود */
       .bg-indigo-100 {
         background: #fbf3dc !important;
       }
@@ -135,49 +139,11 @@
         color: var(--gold-dark);
       }
 
-      /* الأخضر الزمردي لأزرار التشغيل والحفظ */
       .bg-emerald-600 {
         background: var(--green) !important;
       }
       .hover\:bg-emerald-700:hover {
         background: var(--green-dark) !important;
-      }
-    </style>
-    <style>
-      body {
-        background-color: #f8fafc !important;
-        background-image:
-          radial-gradient(
-            circle at 0% 0%,
-            rgba(197, 155, 39, 0.14) 0,
-            transparent 38%
-          ),
-          radial-gradient(
-            circle at 100% 100%,
-            rgba(30, 41, 59, 0.12) 0,
-            transparent 42%
-          ),
-          linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%) !important;
-        background-attachment: fixed !important;
-      }
-    </style>
-    <style>
-      .bg-white.rounded-2xl {
-        background: linear-gradient(
-          180deg,
-          #f7f5ff 0%,
-          #ece8fa 100%
-        ) !important;
-        border: 1px solid #d4ccf0 !important;
-        border-top: 3px solid #c59b27 !important;
-      }
-      .bg-white.rounded-xl {
-        background: #f7f5ff !important;
-        border-color: #d4ccf0 !important;
-      }
-      .bg-slate-50 {
-        background: #e6e1f7 !important;
-        border-color: #d4ccf0 !important;
       }
 
       #absenceTemplate {
@@ -211,14 +177,14 @@
             id="dbStatus"
             class="inline-block text-xs px-3 py-1 rounded-full bg-indigo-900 text-indigo-200"
           >
-            جاري الاتصال بقاعدة البيانات...
+            جاري الاتصال بـ Google Sheets...
           </div>
           <button
             type="button"
-            onclick="testCloudWrite()"
+            onclick="syncFromSheet(true)"
             class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/50 transition"
           >
-            🧪 اختبار الحفظ السحابي
+            🔄 تحديث البيانات الآن
           </button>
           <button
             id="installAppBtn"
@@ -228,7 +194,6 @@
             📲 تثبيت التطبيق على الجهاز
           </button>
         </div>
-        <!-- شريط نتيجة الحفظ السحابي اللحظية -->
         <div
           id="cloudWriteStatus"
           class="hidden mt-3 mx-auto max-w-xl text-xs font-bold px-3.5 py-2 rounded-xl border"
@@ -555,30 +520,6 @@
 
       <!-- ==================== القسم الرابع: إدارة الشباب ==================== -->
       <div id="section-members" class="hidden tab-animate">
-        <!-- تنبيه خطأ الحفظ السحابي المباشر -->
-        <div
-          id="cloudSyncAlert"
-          class="hidden mb-4 p-4 rounded-2xl bg-rose-50 border border-rose-300 text-rose-900 text-xs sm:text-sm"
-        >
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="font-bold">⚠️ تنبيه: فشل الحفظ في قاعدة البيانات السحابية (Firestore)</p>
-              <p id="cloudSyncAlertMsg" class="mt-1 font-mono text-xs break-all"></p>
-              <p class="mt-1 text-xs text-rose-800">
-                تم حفظ البيانات محليًا على هذا المتصفح فقط حتى يتم حل سبب الخطأ السحابي.
-              </p>
-            </div>
-            <button
-              type="button"
-              onclick="hideCloudError()"
-              class="text-xs font-bold text-rose-700 hover:underline shrink-0"
-            >
-              إخفاء
-            </button>
-          </div>
-        </div>
-
-        <!-- بانر الترحيب الفوري بعضو جديد (ID + QR + واتساب) -->
         <div
           id="newMemberWelcomeBanner"
           class="hidden bg-white p-5 rounded-2xl shadow-sm border border-emerald-300 mb-6"
@@ -704,16 +645,162 @@
     </div>
 
     <script>
-      // ==================== PWA Manifest & Service Worker ====================
-      let deferredInstallPrompt = null;
+      // ==================== إعداد رابط Google Sheets Web App ====================
+      const SHEET_WEB_APP_URL =
+        "https://script.google.com/macros/s/AKfycbwxUifwyoV2VoWM5X5qt-4cOGHbHkXodSppOcoLXW9tHAZtOd8K8binSwCTyLg39JDA-w/exec";
 
+      let deferredInstallPrompt = null;
+      let members = [];
+      let allAttendance = [];
+      let sentTracker =
+        JSON.parse(localStorage.getItem("avaPavly_wa_sent")) || {};
+      let html5QrCode = null;
+      let isScanningCooldown = false;
+      let selectedWaPhotoFile = null;
+
+      const dbStatusEl = document.getElementById("dbStatus");
+
+      function setCloudWriteStatus(text, type = "info") {
+        const box = document.getElementById("cloudWriteStatus");
+        if (!box) return;
+        box.className =
+          "mt-3 mx-auto max-w-xl text-xs font-bold px-3.5 py-2 rounded-xl border";
+        if (type === "pending") {
+          box.classList.add(
+            "bg-amber-950/90",
+            "text-amber-200",
+            "border-amber-400",
+          );
+        } else if (type === "success") {
+          box.classList.add(
+            "bg-emerald-950/90",
+            "text-emerald-200",
+            "border-emerald-400",
+          );
+        } else if (type === "error") {
+          box.classList.add(
+            "bg-rose-950/90",
+            "text-rose-200",
+            "border-rose-400",
+          );
+        } else {
+          box.classList.add(
+            "bg-slate-900",
+            "text-slate-200",
+            "border-slate-500",
+          );
+        }
+        box.textContent = text;
+        box.classList.remove("hidden");
+      }
+
+      function isSheetConfigured() {
+        return (
+          typeof SHEET_WEB_APP_URL === "string" &&
+          SHEET_WEB_APP_URL.startsWith("https://script.google.com/macros/s/")
+        );
+      }
+
+      function applyServerData(data) {
+        if (!data || data.ok === false) {
+          throw new Error(data?.error || "استجابة غير متوقعة من Google Sheets");
+        }
+        members = Array.isArray(data.members)
+          ? data.members.sort((a, b) =>
+              (a.name || "").localeCompare(b.name || "", "ar"),
+            )
+          : [];
+        allAttendance = Array.isArray(data.attendance) ? data.attendance : [];
+
+        renderMembers();
+        renderTodayAttendance();
+        renderReport();
+        renderWhatsAppTab();
+      }
+
+      async function syncFromSheet(showBanner = false) {
+        if (!isSheetConfigured()) {
+          dbStatusEl.textContent = "⚠️ لم يتم وضع رابط Google Sheets بعد";
+          dbStatusEl.className =
+            "inline-block text-xs px-3 py-1 rounded-full bg-amber-900 text-amber-200";
+          return;
+        }
+
+        if (showBanner) {
+          setCloudWriteStatus(
+            "⏳ جاري سحب أحدث البيانات من Google Sheets...",
+            "pending",
+          );
+        }
+
+        try {
+          const res = await fetch(SHEET_WEB_APP_URL + "?t=" + Date.now(), {
+            method: "GET",
+            cache: "no-store",
+          });
+          const data = await res.json();
+          applyServerData(data);
+
+          dbStatusEl.textContent = "✅ متصل بـ Google Sheets";
+          dbStatusEl.className =
+            "inline-block text-xs px-3 py-1 rounded-full bg-emerald-900 text-emerald-200";
+
+          if (showBanner) {
+            setCloudWriteStatus(
+              "✅ تم تحديث البيانات من Google Sheets بنجاح",
+              "success",
+            );
+          }
+        } catch (err) {
+          dbStatusEl.textContent = "⚠️ تعذر الاتصال بـ Google Sheets";
+          dbStatusEl.className =
+            "inline-block text-xs px-3 py-1 rounded-full bg-rose-900 text-rose-200";
+          setCloudWriteStatus(`❌ خطأ في قراءة الشيت: ${err.message}`, "error");
+        }
+      }
+
+      async function sendSheetAction(
+        actionPayload,
+        pendingLabel,
+        successLabel,
+      ) {
+        if (!isSheetConfigured()) {
+          setCloudWriteStatus(
+            "❌ ضع رابط Google Sheets Web App أولًا داخل SHEET_WEB_APP_URL",
+            "error",
+          );
+          return false;
+        }
+
+        setCloudWriteStatus(pendingLabel, "pending");
+        try {
+          const res = await fetch(SHEET_WEB_APP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(actionPayload),
+          });
+          const data = await res.json();
+          applyServerData(data);
+
+          dbStatusEl.textContent = "✅ متصل بـ Google Sheets";
+          dbStatusEl.className =
+            "inline-block text-xs px-3 py-1 rounded-full bg-emerald-900 text-emerald-200";
+          setCloudWriteStatus(successLabel, "success");
+          return true;
+        } catch (err) {
+          setCloudWriteStatus(`❌ فشل الحفظ في الشيت: ${err.message}`, "error");
+          return false;
+        }
+      }
+
+      // ==================== PWA ====================
       (function setupPWA() {
         const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0F172A"/><circle cx="96" cy="96" r="62" fill="none" stroke="#C59B27" stroke-width="6"/><text x="96" y="114" text-anchor="middle" fill="#F8FAFC" font-family="Arial, sans-serif" font-size="56" font-weight="bold">AP</text></svg>`;
         const iconDataUrl =
           "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
         const startUrl = window.location.protocol.startsWith("http")
           ? window.location.href
-          : "https://clinquant-marshmallow-a221bc.netlify.app/";
+          : "./";
 
         const manifestData = {
           name: "أسرة آفا بافلي - شباب ثانوي",
@@ -733,35 +820,10 @@
         const manifestBlob = new Blob([JSON.stringify(manifestData)], {
           type: "application/manifest+json",
         });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
         const link = document.createElement("link");
         link.rel = "manifest";
-        link.href = manifestUrl;
+        link.href = URL.createObjectURL(manifestBlob);
         document.head.appendChild(link);
-
-        if (
-          "serviceWorker" in navigator &&
-          window.location.protocol.startsWith("http")
-        ) {
-          const swCode = `
-            const CACHE_NAME = 'ava-pavly-pwa-v1';
-            self.addEventListener('install', (event) => {
-              self.skipWaiting();
-            });
-            self.addEventListener('activate', (event) => {
-              event.waitUntil(self.clients.claim());
-            });
-            self.addEventListener('fetch', (event) => {
-              if (event.request.method !== 'GET') return;
-              event.respondWith(
-                fetch(event.request).catch(() => caches.match(event.request))
-              );
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: "application/javascript" });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        }
       })();
 
       window.addEventListener("beforeinstallprompt", (e) => {
@@ -776,95 +838,10 @@
         deferredInstallPrompt.prompt();
         await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
-        const btn = document.getElementById("installAppBtn");
-        if (btn) btn.classList.add("hidden");
+        document.getElementById("installAppBtn").classList.add("hidden");
       }
 
-      // ==================== Firebase ====================
-      const firebaseConfig = {
-        apiKey: "AIzaSyDHXZHZPs5ATKENNn934-KHMzrF21stnDg",
-        authDomain: "ava-bavly-f3b9c.firebaseapp.com",
-        projectId: "ava-bavly-f3b9c",
-        storageBucket: "ava-bavly-f3b9c.firebasestorage.app",
-        messagingSenderId: "518262942030",
-        appId: "1:518262942030:web:df4e369237e84d2b15d61f",
-        measurementId: "G-SLVEP40LJE",
-      };
-
-      firebase.initializeApp(firebaseConfig);
-      const db = firebase.firestore();
-      const dbStatusEl = document.getElementById("dbStatus");
-
-      function setCloudWriteStatus(text, type = "info") {
-        const box = document.getElementById("cloudWriteStatus");
-        if (!box) return;
-        box.className = "mt-3 mx-auto max-w-xl text-xs font-bold px-3.5 py-2 rounded-xl border";
-        if (type === "pending") {
-          box.classList.add("bg-amber-950/90", "text-amber-200", "border-amber-400");
-        } else if (type === "success") {
-          box.classList.add("bg-emerald-950/90", "text-emerald-200", "border-emerald-400");
-        } else if (type === "error") {
-          box.classList.add("bg-rose-950/90", "text-rose-200", "border-rose-400");
-        } else {
-          box.classList.add("bg-slate-900", "text-slate-200", "border-slate-500");
-        }
-        box.textContent = text;
-        box.classList.remove("hidden");
-      }
-
-      async function testCloudWrite() {
-        const testId = `test_${Date.now()}`;
-        setCloudWriteStatus("⏳ جاري اختبار الكتابة الفعلية في Firestore...", "pending");
-        try {
-          await db.collection("_connection_test").doc(testId).set({
-            ok: true,
-            createdAt: new Date().toISOString(),
-            project: firebaseConfig.projectId,
-          });
-          await db.collection("_connection_test").doc(testId).delete();
-          hideCloudError();
-          setCloudWriteStatus(
-            `✅ نجح الاختبار! الكتابة والحذف يعملان على مشروع (${firebaseConfig.projectId})`,
-            "success",
-          );
-        } catch (err) {
-          const code = err?.code ? `[${err.code}] ` : "";
-          const msg = err?.message || String(err);
-          setCloudWriteStatus(`❌ فشل الاختبار السحابي: ${code}${msg}`, "error");
-          showCloudError("اختبار الاتصال والكتابة", err);
-        }
-      }
-
-      function showCloudError(contextLabel, err) {
-        const alertBox = document.getElementById("cloudSyncAlert");
-        const msgEl = document.getElementById("cloudSyncAlertMsg");
-        const code = err?.code ? `[${err.code}] ` : "";
-        const detail = err?.message || String(err || "خطأ غير معروف");
-        if (msgEl) {
-          msgEl.textContent = `${contextLabel}: ${code}${detail}`;
-        }
-        if (alertBox) {
-          alertBox.classList.remove("hidden");
-        }
-      }
-
-      function hideCloudError() {
-        const alertBox = document.getElementById("cloudSyncAlert");
-        if (alertBox) {
-          alertBox.classList.add("hidden");
-        }
-      }
-
-      let members =
-        JSON.parse(localStorage.getItem("avaPavly_members_backup")) || [];
-      let allAttendance =
-        JSON.parse(localStorage.getItem("avaPavly_attendance_backup")) || [];
-      let sentTracker =
-        JSON.parse(localStorage.getItem("avaPavly_wa_sent")) || {};
-      let html5QrCode = null;
-      let isScanningCooldown = false;
-      let selectedWaPhotoFile = null;
-
+      // ==================== أدوات التاريخ والقوالب ====================
       function getTodayKey() {
         const now = new Date();
         const year = now.getFullYear();
@@ -958,23 +935,10 @@
         renderWhatsAppTab();
       }
 
-      function mergeMembersUnique(incomingList) {
-        const mapById = new Map();
-        [...incomingList, ...members].forEach((m) => {
-          if (m && m.id) {
-            mapById.set(m.id, m);
-          }
-        });
-        return Array.from(mapById.values()).sort((a, b) =>
-          (a.name || "").localeCompare(b.name || "", "ar"),
-        );
-      }
-
       function getConsecutiveAttendanceCount(memberId) {
         const allMeetingDates = Array.from(
           new Set(allAttendance.map((a) => a.date).filter(Boolean)),
         ).sort();
-
         if (allMeetingDates.length === 0) return 0;
 
         const memberDates = new Set(
@@ -1008,9 +972,7 @@
           members: document.getElementById("tab-members"),
         };
 
-        if (tab !== "scanner") {
-          stopScanner();
-        }
+        if (tab !== "scanner") stopScanner();
 
         Object.keys(sections).forEach((key) => {
           if (key === tab) {
@@ -1031,66 +993,7 @@
         if (tab === "whatsapp") renderWhatsAppTab();
       }
 
-      renderMembers();
-      renderTodayAttendance();
-      renderReport();
-      renderWhatsAppTab();
-
-      db.collection("members").onSnapshot(
-        (snapshot) => {
-          dbStatusEl.textContent = "✅ متصل";
-          dbStatusEl.className =
-            "inline-block text-xs px-3 py-1 rounded-full bg-emerald-900 text-emerald-200";
-
-          const cloudMembers = snapshot.docs.map((doc) => doc.data());
-          const mapById = new Map();
-          cloudMembers.forEach((m) => {
-            if (m && m.id) mapById.set(m.id, m);
-          });
-          members.forEach((m) => {
-            if (m && m.id && !mapById.has(m.id)) {
-              mapById.set(m.id, m);
-            }
-          });
-
-          members = Array.from(mapById.values()).sort((a, b) =>
-            (a.name || "").localeCompare(b.name || "", "ar"),
-          );
-
-          localStorage.setItem(
-            "avaPavly_members_backup",
-            JSON.stringify(members),
-          );
-          renderMembers();
-          renderReport();
-          renderWhatsAppTab();
-        },
-        (err) => {
-          console.error("Firestore members error:", err);
-          showCloudError("قراءة قائمة الشباب (members)", err);
-          dbStatusEl.textContent = "⚠️ وضع محلي نشط (التخزين محفوظ محلياً)";
-          dbStatusEl.className =
-            "inline-block text-xs px-3 py-1 rounded-full bg-amber-900 text-amber-200";
-        },
-      );
-
-      db.collection("attendance").onSnapshot(
-        (snapshot) => {
-          allAttendance = snapshot.docs.map((doc) => doc.data());
-          localStorage.setItem(
-            "avaPavly_attendance_backup",
-            JSON.stringify(allAttendance),
-          );
-          renderTodayAttendance();
-          renderReport();
-          renderWhatsAppTab();
-        },
-        (err) => {
-          console.error("Firestore attendance error:", err);
-          showCloudError("قراءة سجل الحضور (attendance)", err);
-        },
-      );
-
+      // ==================== الشباب ====================
       function renderMembers() {
         const membersList = document.getElementById("membersList");
         membersList.innerHTML = "";
@@ -1118,28 +1021,28 @@
           card.className =
             "border border-slate-200 rounded-xl p-4 flex items-center justify-between gap-3 bg-slate-50";
           card.innerHTML = `
-                    <div>
-                        <div class="flex flex-wrap items-center gap-1">
-                          <span class="text-xs font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">${member.grade}</span>
-                          ${giftBadge}
-                        </div>
-                        <h3 class="font-bold text-base mt-1">${member.name}</h3>
-                        <p class="text-sm text-slate-500" dir="ltr">${member.phone}</p>
-                        <p class="text-xs text-slate-400 mt-1">ID: ${member.id}</p>
-                        <div class="mt-3 flex flex-wrap gap-2">
-                            <button onclick="downloadQR('${member.id}', '${member.name.replace(/'/g, "\\'")}')" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 px-2.5 rounded-md font-semibold transition">
-                                تحميل الـ QR
-                            </button>
-                            <a href="${waWelcomeUrl}" target="_blank" onclick="downloadQR('${member.id}', '${member.name.replace(/'/g, "\\'")}')" class="text-xs bg-teal-700 hover:bg-teal-800 text-white py-1.5 px-2.5 rounded-md font-semibold transition">
-                                إرسال ID + QR
-                            </a>
-                            <button onclick="deleteMember('${member.id}', '${member.name.replace(/'/g, "\\'")}')" class="text-xs bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 py-1.5 px-2.5 rounded-md font-semibold transition">
-                                🗑️ حذف
-                            </button>
-                        </div>
-                    </div>
-                    <div id="qr-${member.id}" class="bg-white p-2 rounded-lg border shadow-sm shrink-0"></div>
-                `;
+            <div>
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="text-xs font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">${member.grade}</span>
+                ${giftBadge}
+              </div>
+              <h3 class="font-bold text-base mt-1">${member.name}</h3>
+              <p class="text-sm text-slate-500" dir="ltr">${member.phone}</p>
+              <p class="text-xs text-slate-400 mt-1">ID: ${member.id}</p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button onclick="downloadQR('${member.id}', '${member.name.replace(/'/g, "\\'")}')" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 px-2.5 rounded-md font-semibold transition">
+                  تحميل الـ QR
+                </button>
+                <a href="${waWelcomeUrl}" target="_blank" onclick="downloadQR('${member.id}', '${member.name.replace(/'/g, "\\'")}')" class="text-xs bg-teal-700 hover:bg-teal-800 text-white py-1.5 px-2.5 rounded-md font-semibold transition">
+                  إرسال ID + QR
+                </a>
+                <button onclick="deleteMember('${member.id}', '${member.name.replace(/'/g, "\\'")}')" class="text-xs bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 py-1.5 px-2.5 rounded-md font-semibold transition">
+                  🗑️ حذف
+                </button>
+              </div>
+            </div>
+            <div id="qr-${member.id}" class="bg-white p-2 rounded-lg border shadow-sm shrink-0"></div>
+          `;
           membersList.appendChild(card);
 
           new QRCode(document.getElementById(`qr-${member.id}`), {
@@ -1177,33 +1080,11 @@
         );
         if (!confirmed) return;
 
-        members = members.filter((m) => m.id !== memberId);
-        allAttendance = allAttendance.filter((a) => a.memberId !== memberId);
-
-        localStorage.setItem(
-          "avaPavly_members_backup",
-          JSON.stringify(members),
+        await sendSheetAction(
+          { action: "deleteMember", memberId },
+          `⏳ جاري حذف "${memberName}" من Google Sheets...`,
+          `✅ تم حذف "${memberName}" من Google Sheets`,
         );
-        localStorage.setItem(
-          "avaPavly_attendance_backup",
-          JSON.stringify(allAttendance),
-        );
-
-        renderMembers();
-        renderTodayAttendance();
-        renderReport();
-        renderWhatsAppTab();
-
-        setCloudWriteStatus(`⏳ جاري حذف "${memberName}" من السحابة...`, "pending");
-        try {
-          await db.collection("members").doc(memberId).delete();
-          hideCloudError();
-          setCloudWriteStatus(`✅ تم حذف "${memberName}" من Firestore بنجاح`, "success");
-        } catch (err) {
-          console.warn("Deleted locally:", err.message);
-          setCloudWriteStatus(`❌ فشل حذف "${memberName}" من Firestore`, "error");
-          showCloudError(`حذف العضو "${memberName}" من Firestore`, err);
-        }
       }
 
       const form = document.getElementById("addMemberForm");
@@ -1219,32 +1100,15 @@
           createdAtMillis: Date.now(),
         };
 
-        members = mergeMembersUnique([newMember]);
-        localStorage.setItem(
-          "avaPavly_members_backup",
-          JSON.stringify(members),
-        );
-        renderMembers();
-        renderReport();
-        renderWhatsAppTab();
-        showNewMemberWelcomeBanner(newMember);
         form.reset();
+        const saved = await sendSheetAction(
+          { action: "addMember", member: newMember },
+          `⏳ جاري حفظ "${newMember.name}" في Google Sheets...`,
+          `✅ تم حفظ "${newMember.name}" في Google Sheets بنجاح`,
+        );
 
-        setCloudWriteStatus(`⏳ جاري حفظ "${newMember.name}" في Firestore...`, "pending");
-        try {
-          await db.collection("members").doc(id).set(newMember);
-          hideCloudError();
-          setCloudWriteStatus(
-            `✅ تم حفظ "${newMember.name}" في السحابة (Firestore) بنجاح`,
-            "success",
-          );
-        } catch (err) {
-          console.warn("Saved locally:", err.message);
-          setCloudWriteStatus(
-            `❌ فشل حفظ "${newMember.name}" في Firestore (حُفظ محلياً فقط)`,
-            "error",
-          );
-          showCloudError(`إضافة العضو "${newMember.name}" في Firestore`, err);
+        if (saved) {
+          showNewMemberWelcomeBanner(newMember);
         }
       });
 
@@ -1258,6 +1122,7 @@
         }
       }
 
+      // ==================== الكاميرا والحضور ====================
       async function startScanner() {
         try {
           if (!html5QrCode) {
@@ -1361,16 +1226,13 @@
           timestampMillis: now.getTime(),
         };
 
-        allAttendance.push(record);
-        localStorage.setItem(
-          "avaPavly_attendance_backup",
-          JSON.stringify(allAttendance),
+        const saved = await sendSheetAction(
+          { action: "markAttendance", record },
+          `⏳ جاري تسجيل حضور "${member.name}" في Google Sheets...`,
+          `✅ تم تسجيل حضور "${member.name}" في Google Sheets`,
         );
-        renderTodayAttendance();
-        renderReport();
-        renderWhatsAppTab();
 
-        if (fromScanner) {
+        if (saved && fromScanner) {
           const streak = getConsecutiveAttendanceCount(member.id);
           const giftNote =
             streak >= 4 ? ` — 🎁 مستحق هدية (${streak} اجتماعات متتالية)` : "";
@@ -1379,40 +1241,15 @@
             "success",
           );
         }
-
-        setCloudWriteStatus(`⏳ جاري حفظ حضور "${member.name}" في السحابة...`, "pending");
-        try {
-          await db.collection("attendance").doc(docId).set(record);
-          hideCloudError();
-          setCloudWriteStatus(`✅ تم حفظ حضور "${member.name}" في Firestore`, "success");
-        } catch (err) {
-          console.warn("Attendance saved locally:", err.message);
-          setCloudWriteStatus(`❌ فشل حفظ حضور "${member.name}" في Firestore`, "error");
-          showCloudError(`تسجيل حضور "${member.name}" (${dateStr}) في Firestore`, err);
-        }
       }
 
       async function removeAttendanceForDate(memberId, dateStr) {
         const docId = `${dateStr}_${memberId}`;
-        allAttendance = allAttendance.filter(
-          (a) => !(a.memberId === memberId && a.date === dateStr),
+        await sendSheetAction(
+          { action: "removeAttendance", docId },
+          "⏳ جاري إلغاء الحضور من Google Sheets...",
+          "✅ تم إلغاء الحضور من Google Sheets",
         );
-        localStorage.setItem(
-          "avaPavly_attendance_backup",
-          JSON.stringify(allAttendance),
-        );
-        renderTodayAttendance();
-        renderReport();
-        renderWhatsAppTab();
-
-        try {
-          await db.collection("attendance").doc(docId).delete();
-          hideCloudError();
-          setCloudWriteStatus(`✅ تم إلغاء الحضور من Firestore`, "success");
-        } catch (err) {
-          console.warn("Removed locally:", err.message);
-          showCloudError(`إلغاء حضور (${dateStr}) من Firestore`, err);
-        }
       }
 
       function showFeedback(message, type) {
@@ -1457,20 +1294,21 @@
                 ? `<span class="text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full mr-1">🎁 هدية</span>`
                 : "";
             return `
-                <div class="flex items-center justify-between p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl">
-                    <div>
-                        <p class="font-bold text-sm text-slate-800">${item.name} ${giftTag}</p>
-                        <p class="text-xs text-slate-500">${item.grade}</p>
-                    </div>
-                    <span class="text-xs font-bold bg-white text-emerald-700 px-2.5 py-1 rounded-lg border border-emerald-200">
-                        ⏰ ${item.time}
-                    </span>
+              <div class="flex items-center justify-between p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl">
+                <div>
+                  <p class="font-bold text-sm text-slate-800">${item.name} ${giftTag}</p>
+                  <p class="text-xs text-slate-500">${item.grade}</p>
                 </div>
+                <span class="text-xs font-bold bg-white text-emerald-700 px-2.5 py-1 rounded-lg border border-emerald-200">
+                  ⏰ ${item.time}
+                </span>
+              </div>
             `;
           })
           .join("");
       }
 
+      // ==================== التقارير والواتساب ====================
       function getFilteredAttendanceData() {
         const selectedDate =
           document.getElementById("filterDate").value || getTodayKey();
@@ -1544,17 +1382,17 @@
                   ? `<span class="text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded mr-1">🎁 ${streak} متتالية</span>`
                   : "";
               return `
-                    <div class="flex items-center justify-between p-3 bg-rose-50/60 border border-rose-200 rounded-xl">
-                        <div>
-                            <p class="font-bold text-sm text-slate-800">${m.name} ${giftBadge}</p>
-                            <p class="text-xs text-slate-500">${m.grade} • <span dir="ltr">${m.phone}</span></p>
-                        </div>
-                        <button onclick="manualAttend('${m.id}', '${selectedDate}')"
-                            class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-semibold">
-                            تسجيل حضور
-                        </button>
-                    </div>
-                `;
+                <div class="flex items-center justify-between p-3 bg-rose-50/60 border border-rose-200 rounded-xl">
+                  <div>
+                    <p class="font-bold text-sm text-slate-800">${m.name} ${giftBadge}</p>
+                    <p class="text-xs text-slate-500">${m.grade} • <span dir="ltr">${m.phone}</span></p>
+                  </div>
+                  <button onclick="manualAttend('${m.id}', '${selectedDate}')"
+                    class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-semibold">
+                    تسجيل حضور
+                  </button>
+                </div>
+              `;
             })
             .join("");
         }
@@ -1571,17 +1409,17 @@
                   ? `<span class="text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded mr-1">🎁 مستحق هدية (${streak})</span>`
                   : "";
               return `
-                    <div class="flex items-center justify-between p-3 bg-emerald-50/60 border border-emerald-200 rounded-xl">
-                        <div>
-                            <p class="font-bold text-sm text-slate-800">${m.name} ${giftBadge}</p>
-                            <p class="text-xs text-slate-500">${m.grade} • ⏰ ${m.time}</p>
-                        </div>
-                        <button onclick="manualUnattend('${m.id}', '${selectedDate}')"
-                            class="text-xs bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-lg font-semibold">
-                            إلغاء حضور
-                        </button>
-                    </div>
-                `;
+                <div class="flex items-center justify-between p-3 bg-emerald-50/60 border border-emerald-200 rounded-xl">
+                  <div>
+                    <p class="font-bold text-sm text-slate-800">${m.name} ${giftBadge}</p>
+                    <p class="text-xs text-slate-500">${m.grade} • ⏰ ${m.time}</p>
+                  </div>
+                  <button onclick="manualUnattend('${m.id}', '${selectedDate}')"
+                    class="text-xs bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-lg font-semibold">
+                    إلغاء حضور
+                  </button>
+                </div>
+              `;
             })
             .join("");
         }
@@ -1613,20 +1451,20 @@
               const isSent = !!sentTracker[trackerKey];
 
               return `
-                        <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-rose-50/50 border border-rose-200 rounded-xl">
-                            <div>
-                                <p class="font-bold text-sm text-slate-800">${m.name} <span class="text-xs font-normal text-slate-500">(${m.grade})</span></p>
-                                <p class="text-xs text-slate-500" dir="ltr">${m.phone}</p>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                ${isSent ? `<span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-semibold">✓ تم الإرسال</span>` : ""}
-                                <a href="${url}" target="_blank" onclick="markMessageSent('${trackerKey}')"
-                                    class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-bold transition">
-                                    إرسال افتقاد واتساب${photoNote}
-                                </a>
-                            </div>
-                        </div>
-                    `;
+                <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-rose-50/50 border border-rose-200 rounded-xl">
+                  <div>
+                    <p class="font-bold text-sm text-slate-800">${m.name} <span class="text-xs font-normal text-slate-500">(${m.grade})</span></p>
+                    <p class="text-xs text-slate-500" dir="ltr">${m.phone}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${isSent ? `<span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-semibold">✓ تم الإرسال</span>` : ""}
+                    <a href="${url}" target="_blank" onclick="markMessageSent('${trackerKey}')"
+                      class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-bold transition">
+                      إرسال افتقاد واتساب${photoNote}
+                    </a>
+                  </div>
+                </div>
+              `;
             })
             .join("");
         }
@@ -1643,20 +1481,20 @@
               const isSent = !!sentTracker[trackerKey];
 
               return `
-                        <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-emerald-50/40 border border-emerald-200 rounded-xl">
-                            <div>
-                                <p class="font-bold text-sm text-slate-800">${m.name} <span class="text-xs font-normal text-slate-500">(${m.grade})</span></p>
-                                <p class="text-xs text-slate-500" dir="ltr">${m.phone}</p>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                ${isSent ? `<span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-semibold">✓ تم الإرسال</span>` : ""}
-                                <a href="${url}" target="_blank" onclick="markMessageSent('${trackerKey}')"
-                                    class="text-xs bg-indigo-900 hover:bg-indigo-800 text-white px-3 py-1.5 rounded-lg font-bold transition">
-                                    إرسال دعوة واتساب${photoNote}
-                                </a>
-                            </div>
-                        </div>
-                    `;
+                <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-emerald-50/40 border border-emerald-200 rounded-xl">
+                  <div>
+                    <p class="font-bold text-sm text-slate-800">${m.name} <span class="text-xs font-normal text-slate-500">(${m.grade})</span></p>
+                    <p class="text-xs text-slate-500" dir="ltr">${m.phone}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${isSent ? `<span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-semibold">✓ تم الإرسال</span>` : ""}
+                    <a href="${url}" target="_blank" onclick="markMessageSent('${trackerKey}')"
+                      class="text-xs bg-indigo-900 hover:bg-indigo-800 text-white px-3 py-1.5 rounded-lg font-bold transition">
+                      إرسال دعوة واتساب${photoNote}
+                    </a>
+                  </div>
+                </div>
+              `;
             })
             .join("");
         }
@@ -1672,6 +1510,13 @@
       function manualUnattend(memberId, dateStr) {
         removeAttendanceForDate(memberId, dateStr);
       }
+
+      // تشغيل أول مزامنة فور تحميل الصفحة
+      renderMembers();
+      renderTodayAttendance();
+      renderReport();
+      renderWhatsAppTab();
+      syncFromSheet(false);
     </script>
   </body>
 </html>
