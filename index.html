@@ -543,6 +543,29 @@
 
       <!-- ==================== القسم الرابع: إدارة الشباب ==================== -->
       <div id="section-members" class="hidden tab-animate">
+        <!-- تنبيه خطأ الحفظ السحابي المباشر -->
+        <div
+          id="cloudSyncAlert"
+          class="hidden mb-4 p-4 rounded-2xl bg-rose-50 border border-rose-300 text-rose-900 text-xs sm:text-sm"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="font-bold">⚠️ تنبيه: فشل الحفظ في قاعدة البيانات السحابية (Firestore)</p>
+              <p id="cloudSyncAlertMsg" class="mt-1 font-mono text-xs break-all"></p>
+              <p class="mt-1 text-xs text-rose-800">
+                تم حفظ البيانات محليًا على هذا المتصفح فقط حتى يتم حل سبب الخطأ السحابي.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="hideCloudError()"
+              class="text-xs font-bold text-rose-700 hover:underline shrink-0"
+            >
+              إخفاء
+            </button>
+          </div>
+        </div>
+
         <!-- بانر الترحيب الفوري بعضو جديد (ID + QR + واتساب) -->
         <div
           id="newMemberWelcomeBanner"
@@ -760,6 +783,26 @@
       const db = firebase.firestore();
       const dbStatusEl = document.getElementById("dbStatus");
 
+      function showCloudError(contextLabel, err) {
+        const alertBox = document.getElementById("cloudSyncAlert");
+        const msgEl = document.getElementById("cloudSyncAlertMsg");
+        const code = err?.code ? `[${err.code}] ` : "";
+        const detail = err?.message || String(err || "خطأ غير معروف");
+        if (msgEl) {
+          msgEl.textContent = `${contextLabel}: ${code}${detail}`;
+        }
+        if (alertBox) {
+          alertBox.classList.remove("hidden");
+        }
+      }
+
+      function hideCloudError() {
+        const alertBox = document.getElementById("cloudSyncAlert");
+        if (alertBox) {
+          alertBox.classList.add("hidden");
+        }
+      }
+
       let members =
         JSON.parse(localStorage.getItem("avaPavly_members_backup")) || [];
       let allAttendance =
@@ -972,6 +1015,7 @@
         },
         (err) => {
           console.error("Firestore members error:", err);
+          showCloudError("قراءة قائمة الشباب (members)", err);
           dbStatusEl.textContent = "⚠️ وضع محلي نشط (التخزين محفوظ محلياً)";
           dbStatusEl.className =
             "mt-2 inline-block text-xs px-3 py-1 rounded-full bg-amber-900 text-amber-200";
@@ -991,6 +1035,7 @@
         },
         (err) => {
           console.error("Firestore attendance error:", err);
+          showCloudError("قراءة سجل الحضور (attendance)", err);
         },
       );
 
@@ -1099,8 +1144,10 @@
 
         try {
           await db.collection("members").doc(memberId).delete();
+          hideCloudError();
         } catch (err) {
           console.warn("Deleted locally:", err.message);
+          showCloudError(`حذف العضو "${memberName}" من Firestore`, err);
         }
       }
 
@@ -1130,8 +1177,10 @@
 
         try {
           await db.collection("members").doc(id).set(newMember);
+          hideCloudError();
         } catch (err) {
           console.warn("Saved locally:", err.message);
+          showCloudError(`إضافة العضو "${newMember.name}" في Firestore`, err);
         }
       });
 
@@ -1269,8 +1318,10 @@
 
         try {
           await db.collection("attendance").doc(docId).set(record);
+          hideCloudError();
         } catch (err) {
           console.warn("Attendance saved locally:", err.message);
+          showCloudError(`تسجيل حضور "${member.name}" (${dateStr}) في Firestore`, err);
         }
       }
 
@@ -1289,8 +1340,10 @@
 
         try {
           await db.collection("attendance").doc(docId).delete();
+          hideCloudError();
         } catch (err) {
           console.warn("Removed locally:", err.message);
+          showCloudError(`إلغاء حضور (${dateStr}) من Firestore`, err);
         }
       }
 
