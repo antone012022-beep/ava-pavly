@@ -77,6 +77,7 @@ body{font-family:"Cairo",sans-serif;color:var(--ink);min-height:100vh;background
 input,select,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1.5px solid #D9D4C3;background:#fff;font-family:inherit;font-size:14px;transition:all .25s var(--ease)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,162,39,.2);transform:translateY(-1px)}
 label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+#reader video{width:100%!important;object-fit:cover}
 #reader{min-height:240px;display:flex;align-items:center;justify-content:center;border-radius:20px;border:2px dashed #D9C77E;background:#FBF8EC;overflow:hidden;max-width:380px;margin:auto}
 #cloudWriteStatus{transition:all .4s var(--ease)}
 .pulse{animation:floaty 2s ease-in-out infinite}
@@ -117,6 +118,7 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
       <button type="button" id="stopScanBtn" class="btn red hidden" data-act="stopScan">■ إيقاف الكاميرا</button>
     </div>
     <div id="reader"><span class="text-xs text-slate-400">الكاميرا متوقفة حالياً</span></div>
+    <div class="mt-3"><label class="btn navy cursor-pointer" style="display:inline-flex">📁 مسح كود من صورة<input type="file" accept="image/*" id="scanFileInput" class="hidden" /></label></div>
     <div id="scanFeedback" class="mt-4 hidden p-3 rounded-2xl font-bold text-sm"></div>
   </div>
   <div class="card">
@@ -150,7 +152,7 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
 <!-- الأسماء -->
 <section id="section-directory" class="hidden">
   <div class="card">
-    <div class="h2"><span>📋 قائمة الأسماء (مرتبة أبجدياً)</span>
+    <div class="h2"><span>📋 قائمة الأسماء </span>
       <span class="flex gap-2"><span id="directoryCountBadge" class="chip b">0 اسم</span><span id="directoryBirthdaysBadge" class="chip g">🎂 0</span></span></div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
       <input type="text" id="directorySearchInput" placeholder="🔍 ابحث بالاسم أو رقم التليفون..." />
@@ -394,11 +396,18 @@ function copyText(text, label) {
   if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
   setStatus(`📋 تم نسخ ${label}: ${text}`, "info");
 }
+const qrText = (t) => unescape(encodeURIComponent(String(t))); /* UTF-8 للنص العربي */
 function qrDataUrl(text) {
   const box = document.createElement("div");
-  new QRCode(box, { text, width: 360, height: 360, colorDark: "#000", colorLight: "#fff" });
-  const c = box.querySelector("canvas");
-  return c ? c.toDataURL("image/png") : (box.querySelector("img") || {}).src;
+  new QRCode(box, { text: qrText(text), width: 400, height: 400, colorDark: "#000", colorLight: "#fff", correctLevel: QRCode.CorrectLevel.M });
+  const src = box.querySelector("canvas") || box.querySelector("img");
+  if (!src) return "";
+  const out = document.createElement("canvas"), pad = 48;
+  out.width = out.height = 400 + pad * 2;
+  const g = out.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, out.width, out.height);
+  g.imageSmoothingEnabled = false; g.drawImage(src, pad, pad, 400, 400);
+  return out.toDataURL("image/png");
 }
 function downloadQR(id, name) {
   const url = qrDataUrl(id);
@@ -474,9 +483,9 @@ function renderMembers() {
         <button type="button" class="btn green" data-act="qr" data-id="${esc(m.id)}">تحميل الـ QR</button>
         <a href="${waUrl(m.phone, welcomeMsg(m))}" target="_blank" rel="noopener" class="btn navy" data-act="qr" data-id="${esc(m.id)}">إرسال ID + QR</a>
         <button type="button" class="btn ghost" data-act="del" data-id="${esc(m.id)}">🗑️ حذف</button>
-      </div></div><div class="qrbox bg-white p-2 rounded-2xl border shadow-md shrink-0"></div>`;
+      </div></div><div class="qrbox bg-white p-3 rounded-2xl border shadow-md shrink-0"></div>`;
     box.appendChild(card);
-    new QRCode(card.querySelector(".qrbox"), { text: m.id, width: 104, height: 104, colorDark: "#000", colorLight: "#fff" });
+    new QRCode(card.querySelector(".qrbox"), { text: qrText(m.id), width: 132, height: 132, colorDark: "#000", colorLight: "#fff", correctLevel: QRCode.CorrectLevel.M });
   });
 }
 
@@ -563,23 +572,37 @@ function unmark(memberId, date) {
 function onScanSuccess(text) {
   if (cooldown) return;
   cooldown = true; setTimeout(() => (cooldown = false), 1500);
-  const id = text.trim(), m = members.find((x) => x.id === id);
+  const id = String(text || "").trim(), m = members.find((x) => x.id === id) || members.find((x) => x.id && id.includes(x.id));
   if (!m) return showFeedback(`⚠️ كود غير مسجل في الأسرة (${id})`, "error");
   markAttendance(m, getTodayKey(), true);
 }
 async function startScanner() {
   try {
-    if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
-    const cams = await Html5Qrcode.getCameras();
-    if (!cams || !cams.length) return showFeedback("❌ لم يتم العثور على أي كاميرا.", "error");
-    const cam = cams.find((c) => /back|rear|environment/i.test(c.label)) || cams[0];
+    if (!html5QrCode) html5QrCode = new Html5Qrcode("reader", { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
+    const cfg = { fps: 12, aspectRatio: 1.0, qrbox: (w, h) => { const z = Math.floor(Math.min(w, h) * 0.75); return { width: z, height: z }; } };
     $("startScanBtn").classList.add("hidden"); $("stopScanBtn").classList.remove("hidden");
-    showFeedback("📷 الكاميرا تعمل الآن... وجّه الكود نحو العدسة.", "warning");
-    await html5QrCode.start(cam.id, { fps: 15, qrbox: { width: 220, height: 220 } }, onScanSuccess, () => {});
+    showFeedback("📷 الكاميرا تعمل الآن... قرّب الكود (15-25 سم) وثبّت الموبايل.", "warning");
+    try {
+      await html5QrCode.start({ facingMode: "environment" }, cfg, onScanSuccess, () => {});
+    } catch (e1) {
+      const cams = await Html5Qrcode.getCameras();
+      if (!cams || !cams.length) throw e1;
+      const cam = cams.find((c) => /back|rear|environment/i.test(c.label)) || cams[cams.length - 1];
+      await html5QrCode.start(cam.id, cfg, onScanSuccess, () => {});
+    }
   } catch (e) {
     $("startScanBtn").classList.remove("hidden"); $("stopScanBtn").classList.add("hidden");
     showFeedback(`❌ تعذر تشغيل الكاميرا (يلزم HTTPS وإذن الكاميرا): ${e && e.message ? e.message : e}`, "error");
   }
+}
+async function scanFromImage(file) {
+  if (!file) return;
+  try {
+    if (!html5QrCode) html5QrCode = new Html5Qrcode("reader", { verbose: false });
+    if (html5QrCode.isScanning) await stopScanner();
+    cooldown = false;
+    onScanSuccess(await html5QrCode.scanFile(file, false));
+  } catch (e) { showFeedback("❌ لم يتم العثور على QR واضح في الصورة.", "error"); }
 }
 async function stopScanner() {
   try { if (html5QrCode && html5QrCode.isScanning) await html5QrCode.stop(); } catch (e) {}
@@ -656,6 +679,7 @@ $("waPhotoInput").addEventListener("change", (e) => {
   r.readAsDataURL(f); renderWhatsAppTab();
 });
 
+$("scanFileInput").addEventListener("change", (e) => { scanFromImage(e.target.files[0]); e.target.value = ""; });
 $("filterDate").value = getTodayKey();
 renderAll();
 syncFromSheet(false);
