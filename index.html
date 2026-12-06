@@ -82,6 +82,11 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
 #cloudWriteStatus{transition:all .4s var(--ease)}
 .pulse{animation:floaty 2s ease-in-out infinite}
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:var(--gold);border-radius:8px}
+.modal-bg{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(11,18,32,.55);backdrop-filter:blur(6px)}
+.modal-bg.open{display:flex;animation:fade .25s}
+.modal-bg .card{width:100%;max-width:460px;animation:pop .4s var(--ease) both;max-height:92vh;overflow:auto}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.err{background:#FFF1F2;color:#9F1239;border:1px solid #FBCFD6;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -209,6 +214,7 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
       <div><label>رقم الواتساب</label><input type="tel" id="memberPhone" required placeholder="012XXXXXXXX" /></div>
       <div><label>السنة الدراسية</label><select id="memberGrade"><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select></div>
       <div><label>تاريخ الميلاد</label><input type="date" id="memberBirthday" /></div>
+      <div id="addError" class="err hidden sm:col-span-2 md:col-span-4"></div>
       <div class="sm:col-span-2 md:col-span-4"><button type="submit" class="btn navy w-full" style="padding:13px;font-size:14px">+ إضافة شاب جديد</button></div>
     </form>
   </div>
@@ -220,6 +226,19 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
 
 </div>
 
+<div id="editModal" class="modal-bg">
+  <div class="card">
+    <div class="h2">✏️ تعديل بيانات الشاب</div>
+    <div class="space-y-3">
+      <div><label>الاسم</label><input type="text" id="editName" /></div>
+      <div><label>رقم الواتساب</label><input type="tel" id="editPhone" dir="ltr" /></div>
+      <div><label>السنة الدراسية</label><select id="editGrade"><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select></div>
+      <div><label>تاريخ الميلاد</label><input type="date" id="editBirthday" /></div>
+      <div id="editError" class="err hidden"></div>
+      <div class="flex gap-2 pt-1"><button type="button" class="btn green flex-1" style="padding:12px" data-act="saveEdit">💾 حفظ التعديل</button><button type="button" class="btn light flex-1" style="padding:12px;font-size:13px" data-act="closeEdit">إلغاء</button></div>
+    </div>
+  </div>
+</div>
 <script>
 const SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzpPIXx5EE0xm5bITngZzMA-6XpfPG8qdaVyeX6wipEYUSvY21TQmJLwlF10OipM0ctoA/exec";
 const $ = (id) => document.getElementById(id);
@@ -267,7 +286,7 @@ function normalizeMember(raw) {
   const birthday = String(raw.birthday || raw.birthDate || raw.dob || raw["تاريخ_الميلاد"] || "").trim();
   const id = String(raw.id || raw.memberId || `AP-${name || "member"}-${phone}`).trim();
   if (!name && !phone) return null;
-  return { id, name, phone, grade, birthday };
+  return { id, name, phone, grade, birthday, createdAtMillis: Number(raw.createdAtMillis || 0) || undefined };
 }
 let pendingAdd = load("avaPavly_pending_add", {}), pendingRemove = load("avaPavly_pending_remove", {}), lastSig = "";
 function savePending() { try { localStorage.setItem("avaPavly_pending_add", JSON.stringify(pendingAdd)); localStorage.setItem("avaPavly_pending_remove", JSON.stringify(pendingRemove)); } catch (e) {} }
@@ -285,7 +304,7 @@ function normalizeAttendance(r) {
   const date = normDate(r.date || r["التاريخ"]);
   if (!memberId || !date) return null;
   const mem = members.find((m) => m.id === memberId) || {};
-  return { ...r, memberId, date, docId: `${date}_${memberId}`, name: r.name || mem.name || "", grade: r.grade || mem.grade || "", phone: r.phone || mem.phone || "", time: r.time || "مسجل" };
+  return { ...r, memberId, date, docId: `${date}_${memberId}`, name: mem.name || r.name || "", grade: mem.grade || r.grade || "", phone: mem.phone || r.phone || "", time: r.time || "مسجل" };
 }
 function applyServerData(data) {
   if (!data || data.ok === false) throw new Error((data && data.error) || "استجابة غير متوقعة");
@@ -360,6 +379,23 @@ async function sendSheetAction(payload, pending, success) {
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; $("installAppBtn").classList.remove("hidden"); });
 
 /* ---------- أدوات ---------- */
+const normName = (v) => String(v || "").replace(/[\u064B-\u065F\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim().toLowerCase();
+function normPhone(v) {
+  let d = String(v || "").replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "");
+  if (d.startsWith("0020")) d = d.slice(4); else if (d.startsWith("20") && d.length >= 12) d = d.slice(2);
+  return d.replace(/^0+/, "");
+}
+function checkMemberData(name, phone, excludeId) {
+  if (!normName(name)) return "اكتب اسم الشاب.";
+  const np = normPhone(phone);
+  if (np.length < 9 || np.length > 11) return "رقم الواتساب غير صحيح، تأكد من عدد الأرقام.";
+  const byPhone = members.find((m) => m.id !== excludeId && normPhone(m.phone) === np);
+  if (byPhone) return `⛔ رقم الواتساب مسجل بالفعل للشاب: ${byPhone.name} (${byPhone.grade}).`;
+  const byName = members.find((m) => m.id !== excludeId && normName(m.name) === normName(name));
+  if (byName) return `⛔ الاسم مسجل بالفعل (${byName.name} - ${byName.grade}). لو شخص مختلف أضف حرفاً مميزاً أو الاسم الرابع.`;
+  return "";
+}
+function showErr(id, msg) { const el = $(id); el.textContent = msg; el.classList.toggle("hidden", !msg); }
 function getTodayKey() {
   const n = new Date();
   return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
@@ -461,7 +497,7 @@ function renderDirectory() {
           <span>🎂 <strong>${b.text}</strong></span>
           <span>✅ إجمالي الحضور: <strong class="text-emerald-700">${totalAttended(m.id)} اجتماع</strong></span>
         </div></div>
-      <a href="${waUrl(m.phone, `أهلاً يا ${m.name || ""} 🙏`)}" target="_blank" rel="noopener" class="btn green">واتساب</a></div>`;
+      <div class="flex gap-2"><button type="button" class="btn gold" data-act="edit" data-id="${esc(m.id)}">✏️ تعديل</button><a href="${waUrl(m.phone, `أهلاً يا ${m.name || ""} 🙏`)}" target="_blank" rel="noopener" class="btn green">واتساب</a></div></div>`;
   }).join("") : `<p class="text-sm text-slate-400 text-center py-6">لا توجد أسماء ظاهرة. أضف أعضاء أو انتظر التحديث التلقائي.</p>`;
 }
 
@@ -481,6 +517,7 @@ function renderMembers() {
       <div class="mt-3 flex flex-wrap gap-2">
         <button type="button" class="btn green" data-act="qr" data-id="${esc(m.id)}">تحميل الـ QR</button>
         <a href="${waUrl(m.phone, welcomeMsg(m))}" target="_blank" rel="noopener" class="btn navy" data-act="qr" data-id="${esc(m.id)}">إرسال ID + QR</a>
+        <button type="button" class="btn gold" data-act="edit" data-id="${esc(m.id)}">✏️ تعديل</button>
         <button type="button" class="btn ghost" data-act="del" data-id="${esc(m.id)}">🗑️ حذف</button>
       </div></div><div class="qrbox bg-white p-3 rounded-2xl border shadow-md shrink-0"></div>`;
     box.appendChild(card);
@@ -618,10 +655,38 @@ function showWelcome(m) {
 }
 $("addMemberForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const problem = checkMemberData($("memberName").value, $("memberPhone").value, null);
+  showErr("addError", problem);
+  if (problem) return;
   const m = { id: `AP-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`, name: $("memberName").value.trim(), phone: $("memberPhone").value.trim(), grade: $("memberGrade").value, birthday: $("memberBirthday").value || "", createdAtMillis: Date.now() };
   members.push(m); members.sort(byName); saveLocalCache(); renderAll(); showWelcome(m); e.target.reset();
   await sendSheetAction({ action: "addMember", member: m }, `⏳ جاري حفظ "${m.name}"...`, `✅ تم حفظ "${m.name}" في Google Sheets`);
 });
+
+/* ---------- تعديل عضو ---------- */
+let editId = null;
+function openEdit(id) {
+  const m = members.find((x) => x.id === id); if (!m) return;
+  editId = id;
+  $("editName").value = m.name || ""; $("editPhone").value = m.phone || ""; $("editGrade").value = m.grade || "أولى ثانوي";
+  $("editBirthday").value = String(m.birthday || "").slice(0, 10); showErr("editError", "");
+  $("editModal").classList.add("open");
+}
+function closeEdit() { $("editModal").classList.remove("open"); editId = null; }
+async function saveEdit() {
+  const m = members.find((x) => x.id === editId); if (!m) return closeEdit();
+  const name = $("editName").value.trim(), phone = $("editPhone").value.trim();
+  const problem = checkMemberData(name, phone, m.id);
+  showErr("editError", problem);
+  if (problem) return;
+  Object.assign(m, { name, phone, grade: $("editGrade").value, birthday: $("editBirthday").value || "" });
+  if (!m.createdAtMillis) m.createdAtMillis = Date.now();
+  allAttendance.forEach((a) => { if (a.memberId === m.id) Object.assign(a, { name: m.name, grade: m.grade, phone: m.phone }); });
+  members.sort(byName); saveLocalCache(); renderAll(); closeEdit();
+  await sendSheetAction({ action: "addMember", member: m }, `⏳ جاري حفظ تعديلات "${name}"...`, `✅ تم تعديل بيانات "${name}"`);
+}
+$("editModal").addEventListener("click", (e) => { if (e.target.id === "editModal") closeEdit(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeEdit(); });
 
 /* ---------- الأحداث ---------- */
 document.addEventListener("click", async (e) => {
@@ -637,6 +702,9 @@ document.addEventListener("click", async (e) => {
   else if (act === "copy") copyText(v, "رقم التليفون");
   else if (act === "attend") { const m = members.find((x) => x.id === id); if (m) markAttendance(m, date, false); }
   else if (act === "unattend") unmark(id, date);
+  else if (act === "edit") openEdit(id);
+  else if (act === "saveEdit") saveEdit();
+  else if (act === "closeEdit") closeEdit();
   else if (act === "clearPhoto") clearPhoto();
   else if (act === "closeBanner") $("newMemberWelcomeBanner").classList.add("hidden");
   else if (act === "qr") { const m = members.find((x) => x.id === id); if (m) downloadQR(m.id, m.name); }
