@@ -87,6 +87,29 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
 .modal-bg .card{width:100%;max-width:460px;animation:pop .4s var(--ease) both;max-height:92vh;overflow:auto}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .err{background:#FFF1F2;color:#9F1239;border:1px solid #FBCFD6;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700}
+.tabs{display:flex!important;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;white-space:nowrap;padding:11px 14px}
+.qf{padding:8px 14px;border-radius:999px;font-weight:700;font-size:12.5px;background:#fff;border:1.5px solid var(--line);color:#475569;cursor:pointer;transition:all .3s var(--ease)}
+.qf:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 8px 16px -10px rgba(11,18,32,.4)}
+.qf.on{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-color:var(--navy);box-shadow:0 10px 20px -10px rgba(11,18,32,.7)}
+.qf b{display:inline-block;min-width:20px;margin-inline-start:6px;padding:0 6px;border-radius:999px;background:rgba(201,162,39,.25);font-size:11px}
+.qf.on b{background:var(--gold);color:var(--navy)}
+.bar{height:12px;border-radius:999px;background:#EDE8D6;overflow:hidden}.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .9s var(--ease)}
+.bar.gr>i{background:linear-gradient(90deg,#10B981,#34D399)}.bar.rd>i{background:linear-gradient(90deg,#FB7185,#F43F5E)}
+.dot{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800}
+.dot.y{background:#DCFCE7;color:#166534}.dot.n{background:#FFE4E6;color:#9F1239}
+.namebtn{cursor:pointer;text-decoration:underline dotted var(--gold);text-underline-offset:5px;transition:color .2s}.namebtn:hover{color:var(--gold)}
+.logtab{position:fixed;left:0;top:42%;z-index:55;width:46px;height:54px;border-radius:0 16px 16px 0;border:0;cursor:pointer;font-size:20px;color:var(--gold2);
+ background:linear-gradient(135deg,var(--navy),var(--navy2));box-shadow:6px 8px 20px -8px rgba(11,18,32,.6);transition:width .3s var(--ease)}
+.logtab:hover{width:56px}
+.logbadge{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--gold);color:var(--navy);font-size:11px;font-weight:800;display:grid;place-items:center}
+.overlay{position:fixed;inset:0;z-index:65;background:rgba(11,18,32,.45);backdrop-filter:blur(3px);display:none}.overlay.open{display:block;animation:fade .25s}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(390px,92vw);z-index:70;background:linear-gradient(180deg,#fff,#FBF8EC);padding:16px;overflow:auto;
+ transform:translateX(-105%);transition:transform .45s var(--ease);box-shadow:20px 0 50px -20px rgba(11,18,32,.5);border-right:3px solid var(--gold)}
+.drawer.open{transform:none}
+.logrow{padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between;transition:transform .25s var(--ease)}
+.logrow:hover{transform:translateX(4px);border-color:var(--gold)}.logrow.undone{opacity:.5}.logrow.undone .ld{text-decoration:line-through}
+.modal-bg .card.wide{max-width:560px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -104,12 +127,13 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
   <div id="cloudWriteStatus" class="hidden mt-3 mx-auto max-w-xl text-xs font-bold px-4 py-2 rounded-xl border"></div>
 </header>
 
-<nav class="tabs grid-cols-2 sm:grid-cols-5 mb-6" id="tabs">
+<nav class="tabs mb-6" id="tabs">
   <button type="button" class="tab on" data-tab="scanner">📷 الكاميرا والحضور</button>
   <button type="button" class="tab" data-tab="report">📊 الغياب والحضور</button>
   <button type="button" class="tab" data-tab="directory">📋 قائمة الأسماء</button>
+  <button type="button" class="tab" data-tab="stats">📈 التقارير</button>
   <button type="button" class="tab" data-tab="whatsapp">💬 رسائل الواتساب</button>
-  <button type="button" class="tab col-span-2 sm:col-span-1" data-tab="members">👥 إضافة شباب جدد</button>
+  <button type="button" class="tab" data-tab="members">👥 إضافة شباب جدد</button>
 </nav>
 
 <!-- الماسح -->
@@ -122,7 +146,7 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
       <button type="button" id="stopScanBtn" class="btn red hidden" data-act="stopScan">■ إيقاف الكاميرا</button>
     </div>
     <div id="reader"><span class="text-xs text-slate-400">الكاميرا متوقفة حالياً</span></div>
-    <div class="mt-3"><label class="btn navy cursor-pointer" style="display:inline-flex">📁 مسح كود من صورة<input type="file" accept="image/*" id="scanFileInput" class="hidden" /></label></div>
+    <div class="mt-3"><label class="btn navy cursor-pointer" style="display:inline-flex">📁 مسح كود من صورة<input type="file" accept="image/*" id="scanFileInput" class="hidden" /></label> <button type="button" id="soundBtn" class="btn light" style="padding:9px 14px;font-size:12.5px" data-act="toggleSound"></button></div>
     <div id="scanFeedback" class="mt-4 hidden p-3 rounded-2xl font-bold text-sm"></div>
   </div>
   <div class="card">
@@ -146,6 +170,12 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
       <div class="stat" style="background:#F0FBF6;border-color:#BFEBD5"><span class="text-xs font-bold text-emerald-700">الحاضرون</span><b id="statPresent" class="text-emerald-700">0</b></div>
       <div class="stat" style="background:#FFF5F6;border-color:#FBCFD6"><span class="text-xs font-bold text-rose-700">الغايبون</span><b id="statAbsent" class="text-rose-700">0</b></div>
     </div>
+    <div class="flex flex-wrap gap-2 mt-4">
+      <button type="button" class="btn gold" data-act="copySummary">📋 نسخ ملخص الحضور</button>
+      <button type="button" class="btn navy" data-act="copySummaryNames">📋 نسخ مع الأسماء</button>
+      <button type="button" class="btn green" data-act="shareSummary">💬 إرسال على واتساب</button>
+      <button type="button" class="btn red" data-act="exportAbsent">⬇️ تحميل غايبين آخر اجتماع (TXT)</button>
+    </div>
   </div>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
     <div class="card red"><div class="h2" style="color:#9F1239">❌ قائمة الغايبين (للافتقاد)</div><div id="absentList" class="space-y-2.5"></div></div>
@@ -158,12 +188,32 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
   <div class="card">
     <div class="h2"><span>📋 قائمة الأسماء (مرتبة أبجدياً)</span>
       <span class="flex gap-2"><span id="directoryCountBadge" class="chip b">0 اسم</span><span id="directoryBirthdaysBadge" class="chip g">🎂 0</span></span></div>
+    <div class="flex flex-wrap items-center gap-2 mb-3" id="quickFilters">
+      <button type="button" class="qf on" data-act="qf" data-v="all">الكل <b id="qfAll">0</b></button>
+      <button type="button" class="qf" data-act="qf" data-v="bday">🎂 أعياد ميلاد الشهر <b id="qfBday">0</b></button>
+      <button type="button" class="qf" data-act="qf" data-v="gift">🎁 مستحقو الهدية (4+) <b id="qfGift">0</b></button>
+      <button type="button" class="qf" data-act="qf" data-v="miss">⚠️ غياب متكرر <b id="qfMiss">0</b></button>
+      <select id="missThreshold" style="width:auto;padding:7px 10px;font-size:12.5px"><option value="2">غاب آخر 2</option><option value="3">غاب آخر 3</option><option value="4">غاب آخر 4</option></select>
+    </div>
+    <div class="flex flex-wrap gap-2 mb-4">
+      <button type="button" class="btn gold" data-act="exportCsv">💾 تنزيل نسخة احتياطية (Excel)</button>
+      <button type="button" class="btn light" style="padding:9px 14px;font-size:12.5px" data-act="exportJson">🗄️ نسخة كاملة JSON</button>
+    </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
       <input type="text" id="directorySearchInput" placeholder="🔍 ابحث بالاسم أو رقم التليفون..." />
       <select id="directoryGradeFilter"><option value="الكل">كل السنوات الدراسية</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select>
     </div>
     <div id="directoryList" class="space-y-3"></div>
   </div>
+</section>
+
+<!-- التقارير -->
+<section id="section-stats" class="hidden space-y-6">
+  <div class="card"><div class="h2">📊 مقارنة الحضور بين المراحل</div><div id="stageCompare" class="space-y-4"></div></div>
+  <div class="card"><div class="h2"><span>🏅 أكثر الشباب التزاماً</span>
+    <select id="topPeriod" style="width:auto;padding:8px 12px;font-size:13px"><option value="month">هذا الشهر</option><option value="term">آخر 3 شهور (الترم)</option><option value="all">كل الفترة</option></select></div>
+    <div id="topList" class="space-y-2.5"></div></div>
+  <div class="card"><div class="h2"><span>🗓️ سجل الاجتماعات المسجلة</span><span id="meetingCount" class="chip b"></span></div><div id="meetingLog" class="space-y-2"></div></div>
 </section>
 
 <!-- واتساب -->
@@ -226,6 +276,14 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
 
 </div>
 
+<div id="profileModal" class="modal-bg"><div class="card wide" id="profileBody"></div></div>
+<button id="logTab" type="button" class="logtab" data-act="openLog" title="سجل العمليات">🕘<span id="logBadge" class="logbadge hidden">0</span></button>
+<div id="logOverlay" class="overlay" data-act="closeLog"></div>
+<aside id="logDrawer" class="drawer">
+  <div class="h2"><span>🕘 سجل العمليات</span><span class="flex gap-2"><button type="button" class="btn light" data-act="clearLog">مسح السجل</button><button type="button" class="btn light" data-act="closeLog">✕</button></span></div>
+  <p class="text-xs mb-3" style="color:var(--mute)">كل عملية تمت في هذا الجهاز، ويمكنك التراجع عنها بضغطة.</p>
+  <div id="logList" class="space-y-2"></div>
+</aside>
 <div id="editModal" class="modal-bg">
   <div class="card">
     <div class="h2">✏️ تعديل بيانات الشاب</div>
@@ -240,13 +298,17 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
   </div>
 </div>
 <script>
-const SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzpPIXx5EE0xm5bITngZzMA-6XpfPG8qdaVyeX6wipEYUSvY21TQmJLwlF10OipM0ctoA/exec";
+const SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwVXEAQ47iRcS9OayC6doyWMfiheaMIsRepIk8iyJNAYu6rxXuShCGS1FzyxTTCHCqZ8A/exec";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const byName = (a, b) => (a.name || "").localeCompare(b.name || "", "ar", { sensitivity: "base" });
 const delay = (i) => `style="animation-delay:${Math.min(i, 14) * 35}ms"`;
 
+let gifts = load("avaPavly_gifts", []), pendingGift = load("avaPavly_pending_gift", { add: {}, remove: {} });
+let logEntries = load("avaPavly_log", []), quick = "all", profileId = null, soundOn = localStorage.getItem("avaPavly_sound") !== "0", audioCtx = null;
+const saveGifts = () => { try { localStorage.setItem("avaPavly_gifts", JSON.stringify(gifts)); localStorage.setItem("avaPavly_pending_gift", JSON.stringify(pendingGift)); } catch (e) {} };
+const saveLog = () => { try { localStorage.setItem("avaPavly_log", JSON.stringify(logEntries)); } catch (e) {} };
 let members = load("avaPavly_members_cache", []);
 let allAttendance = load("avaPavly_attendance_cache", []);
 let sentTracker = load("avaPavly_wa_sent", {});
@@ -327,7 +389,16 @@ function applyServerData(data) {
     allAttendance = [...map.values()];
     savePending();
   }
-  const sig = JSON.stringify([members.length, allAttendance.map((a) => a.docId).sort()]);
+  if (Array.isArray(data.gifts)) {
+    const map = new Map();
+    data.gifts.forEach((g) => g && g.id && map.set(String(g.id), { id: String(g.id), memberId: String(g.memberId), date: normDate(g.date), note: String(g.note || "") }));
+    Object.keys(pendingGift.add).forEach((k) => { if (map.has(k)) delete pendingGift.add[k]; });
+    Object.keys(pendingGift.remove).forEach((k) => { if (!map.has(k)) delete pendingGift.remove[k]; });
+    Object.keys(pendingGift.remove).forEach((k) => map.delete(k));
+    gifts.forEach((g) => { if (pendingGift.add[g.id] && !map.has(g.id)) map.set(g.id, g); });
+    gifts = [...map.values()]; saveGifts();
+  }
+  const sig = JSON.stringify([members.map((m) => [m.id, m.name, m.phone, m.grade, m.birthday]), allAttendance.map((a) => a.docId).sort(), gifts.map((g) => g.id).sort()]);
   saveLocalCache();
   if (sig !== lastSig) { lastSig = sig; renderAll(); }
 }
@@ -411,12 +482,26 @@ function formatBirthday(str) {
   return { text: `${d}/${m}/${y}`, badge };
 }
 const totalAttended = (id) => new Set(allAttendance.filter((a) => a.memberId === id && a.date).map((a) => a.date)).size;
+const dateKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const fmtD = (k) => (k ? String(k).slice(0, 10).split("-").reverse().join("/") : "");
+const meetingDates = () => [...new Set(allAttendance.map((a) => a.date).filter(Boolean))].sort();
+const lastGiftDate = (id) => gifts.filter((g) => g.memberId === id).map((g) => g.date).sort().pop() || "";
+const joinKey = (m) => (Number(m.createdAtMillis) ? dateKey(new Date(Number(m.createdAtMillis))) : "");
 function streakOf(id) {
-  const dates = [...new Set(allAttendance.map((a) => a.date).filter(Boolean))].sort();
+  const lg = lastGiftDate(id), dates = meetingDates().filter((d) => d > lg);
   const mine = new Set(allAttendance.filter((a) => a.memberId === id).map((a) => a.date));
-  let s = 0;
-  for (let i = dates.length - 1; i >= 0 && mine.has(dates[i]); i--) s++;
-  return s;
+  let n = 0;
+  for (let i = dates.length - 1; i >= 0 && mine.has(dates[i]); i--) n++;
+  return n;
+}
+function memberStats(m) {
+  const mine = new Set(allAttendance.filter((a) => a.memberId === m.id).map((a) => a.date)), jk = joinKey(m);
+  const rel = meetingDates().filter((d) => !jk || d >= jk || mine.has(d));
+  const attended = rel.filter((d) => mine.has(d)).length;
+  let miss = 0;
+  for (let i = rel.length - 1; i >= 0 && !mine.has(rel[i]); i--) miss++;
+  const last = [...mine].filter(Boolean).sort().pop() || "";
+  return { rel, mine, jk, attended, miss, last, rate: rel.length ? Math.round((attended / rel.length) * 100) : 0 };
 }
 const giftChip = (s, label) => (s >= 4 ? `<span class="chip gift">🎁 ${label || "مستحق هدية"} (${s})</span>` : "");
 function waUrl(phone, text) {
@@ -464,7 +549,7 @@ function switchTab(tab) {
   currentTab = tab;
   if (tab !== "scanner") stopScanner();
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
-  ["scanner", "report", "directory", "whatsapp", "members"].forEach((k) => {
+  ["scanner", "report", "directory", "stats", "whatsapp", "members"].forEach((k) => {
     const s = $("section-" + k);
     if (k === tab) { s.classList.remove("hidden", "tab-animate"); void s.offsetWidth; s.classList.add("tab-animate"); }
     else s.classList.add("hidden");
@@ -478,27 +563,38 @@ function renderAll() {
   if (currentTab === "directory") renderDirectory();
   if (currentTab === "whatsapp") renderWhatsAppTab();
   if (currentTab === "members") renderMembers();
+  if (currentTab === "stats") renderStats();
+  if (profileId) renderProfile();
 }
 
 /* ---------- العرض ---------- */
 function renderDirectory() {
   const q = $("directorySearchInput").value.trim().toLowerCase(), g = $("directoryGradeFilter").value;
-  const cm = String(new Date().getMonth() + 1).padStart(2, "0");
-  $("directoryCountBadge").textContent = `${members.length} اسم`;
-  $("directoryBirthdaysBadge").textContent = `🎂 أعياد ميلاد الشهر: ${members.filter((m) => String(m.birthday || "").slice(5, 7) === cm).length}`;
-  const list = members.filter((m) => (g === "الكل" || m.grade === g) && (!q || (m.name || "").toLowerCase().includes(q) || (m.phone || "").includes(q))).sort(byName);
-  $("directoryList").innerHTML = list.length ? list.map((m, i) => {
-    const b = formatBirthday(m.birthday);
+  const cm = String(new Date().getMonth() + 1).padStart(2, "0"), thr = Number($("missThreshold").value) || 2;
+  const all = members.map((m) => ({ m, st: memberStats(m), streak: streakOf(m.id) }));
+  const isB = (x) => String(x.m.birthday || "").slice(5, 7) === cm, isG = (x) => x.streak >= 4, isM = (x) => x.st.miss >= thr;
+  $("qfAll").textContent = all.length; $("qfBday").textContent = all.filter(isB).length; $("qfGift").textContent = all.filter(isG).length; $("qfMiss").textContent = all.filter(isM).length;
+  document.querySelectorAll("#quickFilters .qf").forEach((b) => b.classList.toggle("on", b.dataset.v === quick));
+  $("directoryBirthdaysBadge").textContent = `🎂 أعياد ميلاد الشهر: ${all.filter(isB).length}`;
+  let list = all.filter((x) => (g === "الكل" || x.m.grade === g) && (!q || (x.m.name || "").toLowerCase().includes(q) || (x.m.phone || "").includes(q)));
+  if (quick === "bday") list = list.filter(isB).sort((a, b) => String(a.m.birthday).slice(8, 10) - String(b.m.birthday).slice(8, 10));
+  else if (quick === "gift") list = list.filter(isG).sort((a, b) => b.streak - a.streak);
+  else if (quick === "miss") list = list.filter(isM).sort((a, b) => b.st.miss - a.st.miss);
+  else list.sort((a, b) => byName(a.m, b.m));
+  $("directoryCountBadge").textContent = `${list.length} اسم`;
+  const empty = { bday: "مفيش أعياد ميلاد الشهر ده 🎈", gift: "لا يوجد مستحقو هدية حالياً.", miss: "ممتاز! مفيش غياب متكرر 🎉" }[quick] || "لا توجد أسماء ظاهرة. أضف أعضاء أو انتظر التحديث التلقائي.";
+  $("directoryList").innerHTML = list.length ? list.map(({ m, st, streak }, i) => {
+    const b = formatBirthday(m.birthday), missChip = st.miss >= thr ? `<span class="chip" style="background:#FFE4E6;color:#9F1239">⚠️ غاب آخر ${st.miss}</span>` : "";
     return `<div class="row item" ${delay(i)}>
       <div class="space-y-1.5">
-        <div class="flex flex-wrap items-center gap-2"><span class="chip n">${i + 1}</span><h3 class="font-extrabold" style="color:var(--navy)">${esc(m.name) || "بدون اسم"}</h3><span class="chip b">${esc(m.grade)}</span>${giftChip(streakOf(m.id))}${b.badge}</div>
+        <div class="flex flex-wrap items-center gap-2"><span class="chip n">${i + 1}</span><h3 class="font-extrabold namebtn" style="color:var(--navy)" data-act="profile" data-id="${esc(m.id)}">${esc(m.name) || "بدون اسم"}</h3><span class="chip b">${esc(m.grade)}</span>${giftChip(streak)}${missChip}${b.badge}</div>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs sm:text-sm" style="color:#475569">
           <span>📱 <strong dir="ltr">${esc(m.phone) || "-"}</strong> ${m.phone ? `<button type="button" class="btn light" data-act="copy" data-v="${esc(m.phone)}">نسخ</button>` : ""}</span>
           <span>🎂 <strong>${b.text}</strong></span>
-          <span>✅ إجمالي الحضور: <strong class="text-emerald-700">${totalAttended(m.id)} اجتماع</strong></span>
+          <span>✅ <strong class="text-emerald-700">${st.attended} اجتماع (${st.rate}%)</strong></span>
         </div></div>
-      <div class="flex gap-2"><button type="button" class="btn gold" data-act="edit" data-id="${esc(m.id)}">✏️ تعديل</button><a href="${waUrl(m.phone, `أهلاً يا ${m.name || ""} 🙏`)}" target="_blank" rel="noopener" class="btn green">واتساب</a></div></div>`;
-  }).join("") : `<p class="text-sm text-slate-400 text-center py-6">لا توجد أسماء ظاهرة. أضف أعضاء أو انتظر التحديث التلقائي.</p>`;
+      <div class="flex gap-2"><button type="button" class="btn navy" data-act="profile" data-id="${esc(m.id)}">👤 الملف</button><a href="${waUrl(m.phone, `أهلاً يا ${m.name || ""} 🙏`)}" target="_blank" rel="noopener" class="btn green">واتساب</a></div></div>`;
+  }).join("") : `<p class="text-sm text-slate-400 text-center py-6">${empty}</p>`;
 }
 
 function renderMembers() {
@@ -582,26 +678,51 @@ function showFeedback(msg, type) {
   const b = $("scanFeedback"), c = { success: "#DCFCE7;color:#166534", error: "#FFE4E6;color:#9F1239", warning: "#FEF3C7;color:#92400E" }[type];
   b.setAttribute("style", "background:" + c); b.classList.remove("hidden"); b.textContent = msg; b.style.animation = "pop .4s";
 }
-function markAttendance(member, date, fromScanner) {
+function ensureAudio() { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {} }
+function fx(type) {
+  if (!soundOn) return;
+  try {
+    ensureAudio();
+    const tones = { success: [[880, 0], [1320, 0.11]], warn: [[660, 0]], error: [[240, 0], [180, 0.16]] }[type] || [], t = audioCtx.currentTime;
+    tones.forEach(([f, d]) => {
+      const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      gn.gain.setValueAtTime(0.0001, t + d); gn.gain.exponentialRampToValueAtTime(0.3, t + d + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.2);
+      o.connect(gn).connect(audioCtx.destination); o.start(t + d); o.stop(t + d + 0.22);
+    });
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate({ success: [60, 40, 60], warn: [120], error: [260] }[type]);
+}
+function updateSoundBtn() { $("soundBtn").textContent = soundOn ? "🔊 الصوت والاهتزاز: يعمل" : "🔇 الصوت والاهتزاز: متوقف"; }
+function markAttendance(member, date, fromScanner, noLog) {
   if (allAttendance.some((a) => a.memberId === member.id && a.date === date)) {
-    if (fromScanner) showFeedback(`ℹ️ ${member.name} مسجل حضور بالفعل اليوم!`, "warning");
+    if (fromScanner) { showFeedback(`ℹ️ ${member.name} مسجل حضور بالفعل اليوم!`, "warning"); fx("warn"); }
     return;
   }
   const now = new Date(), time = now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
   const rec = { docId: `${date}_${member.id}`, memberId: member.id, name: member.name, grade: member.grade, phone: member.phone, date, time, timestampMillis: now.getTime() };
   allAttendance.push(rec); pendingAdd[rec.docId] = 1; delete pendingRemove[rec.docId]; savePending(); saveLocalCache(); renderAll();
+  if (!noLog) logAct("attend", `تسجيل حضور: ${member.name} (${fmtD(date)})`, { t: "unmark", memberId: member.id, date });
   if (fromScanner) {
     const s = streakOf(member.id);
     showFeedback(`✅ تم تسجيل حضور: ${member.name} (${time}) • إجمالي حضوره: ${totalAttended(member.id)}${s >= 4 ? ` — 🎁 مستحق هدية (${s} متتالية)` : ""}`, "success");
-    if (navigator.vibrate) navigator.vibrate(80);
+    fx("success");
   }
   pushBackground(`action=markAttendance&payload=${encodeURIComponent(JSON.stringify(rec))}`);
   setTimeout(() => syncFromSheet(false), 3000);
 }
-function unmark(memberId, date) {
+function restoreAttendance(rec) {
+  if (allAttendance.some((a) => a.docId === rec.docId)) return;
+  allAttendance.push(rec); pendingAdd[rec.docId] = 1; delete pendingRemove[rec.docId]; savePending(); saveLocalCache(); renderAll();
+  pushBackground(`action=markAttendance&payload=${encodeURIComponent(JSON.stringify(rec))}`);
+  setTimeout(() => syncFromSheet(false), 3000);
+}
+function unmark(memberId, date, noLog) {
+  const rec = allAttendance.find((a) => a.memberId === memberId && a.date === date);
   allAttendance = allAttendance.filter((a) => !(a.memberId === memberId && a.date === date));
   pendingRemove[date + "_" + memberId] = 1; delete pendingAdd[date + "_" + memberId]; savePending();
   saveLocalCache(); renderAll();
+  if (rec && !noLog) logAct("unattend", `إلغاء حضور: ${rec.name} (${fmtD(date)})`, { t: "remark", rec });
   pushBackground(`action=removeAttendance&docId=${encodeURIComponent(date + "_" + memberId)}`);
   setTimeout(() => syncFromSheet(false), 3000);
 }
@@ -609,7 +730,7 @@ function onScanSuccess(text) {
   if (cooldown) return;
   cooldown = true; setTimeout(() => (cooldown = false), 1500);
   const id = String(text || "").trim(), m = members.find((x) => x.id === id) || members.find((x) => x.id && id.includes(x.id));
-  if (!m) return showFeedback(`⚠️ كود غير مسجل في الأسرة (${id})`, "error");
+  if (!m) { fx("error"); return showFeedback(`⚠️ كود غير مسجل في الأسرة (${id})`, "error"); }
   markAttendance(m, getTodayKey(), true);
 }
 async function startScanner() {
@@ -659,9 +780,189 @@ $("addMemberForm").addEventListener("submit", async (e) => {
   showErr("addError", problem);
   if (problem) return;
   const m = { id: `AP-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`, name: $("memberName").value.trim(), phone: $("memberPhone").value.trim(), grade: $("memberGrade").value, birthday: $("memberBirthday").value || "", createdAtMillis: Date.now() };
-  members.push(m); members.sort(byName); saveLocalCache(); renderAll(); showWelcome(m); e.target.reset();
+  members.push(m); members.sort(byName); saveLocalCache(); renderAll(); showWelcome(m); e.target.reset(); logAct("add", `إضافة شاب: ${m.name}`, { t: "delMember", id: m.id });
   await sendSheetAction({ action: "addMember", member: m }, `⏳ جاري حفظ "${m.name}"...`, `✅ تم حفظ "${m.name}" في Google Sheets`);
 });
+
+/* ---------- العمليات الأساسية (قابلة للتراجع) ---------- */
+async function deleteMemberCore(id, noLog) {
+  const m = members.find((x) => x.id === id); if (!m) return;
+  const att = allAttendance.filter((a) => a.memberId === id), gf = gifts.filter((g) => g.memberId === id);
+  members = members.filter((x) => x.id !== id); allAttendance = allAttendance.filter((a) => a.memberId !== id);
+  att.forEach((a) => { delete pendingAdd[a.docId]; }); savePending(); saveLocalCache(); renderAll();
+  if (!noLog) logAct("delete", `حذف شاب: ${m.name}`, { t: "restoreMember", member: { ...m }, att, gifts: gf });
+  await sendSheetAction({ action: "deleteMember", memberId: id }, `⏳ جاري حذف "${m.name}"...`, `✅ تم حذف "${m.name}"`);
+}
+async function restoreMemberCore(m, att, gf) {
+  if (members.some((x) => x.id === m.id)) return;
+  members.push(m); members.sort(byName);
+  (att || []).forEach((a) => { allAttendance.push(a); pendingAdd[a.docId] = 1; });
+  (gf || []).forEach((g) => { gifts.push(g); pendingGift.add[g.id] = 1; });
+  savePending(); saveGifts(); saveLocalCache(); renderAll();
+  await sendSheetAction({ action: "addMember", member: m }, `⏳ جاري استرجاع "${m.name}"...`, `✅ تم استرجاع "${m.name}"`);
+  (att || []).forEach((a) => pushBackground(`action=markAttendance&payload=${encodeURIComponent(JSON.stringify(a))}`));
+  (gf || []).forEach((g) => sendSheetAction({ action: "addGift", gift: g }, "⏳", "✅"));
+}
+async function restoreEditCore(before) {
+  const m = members.find((x) => x.id === before.id); if (!m) return;
+  Object.assign(m, before);
+  allAttendance.forEach((a) => { if (a.memberId === m.id) Object.assign(a, { name: m.name, grade: m.grade, phone: m.phone }); });
+  members.sort(byName); saveLocalCache(); renderAll();
+  await sendSheetAction({ action: "addMember", member: m }, "⏳ جاري التراجع عن التعديل...", "✅ تم التراجع عن التعديل");
+}
+async function giveGift(memberId, note) {
+  const m = members.find((x) => x.id === memberId); if (!m) return;
+  const g = { id: `G-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`, memberId, date: getTodayKey(), note: String(note || "").trim() };
+  gifts.push(g); pendingGift.add[g.id] = 1; saveGifts(); renderAll();
+  logAct("gift", `تسجيل هدية: ${m.name}${g.note ? " (" + g.note + ")" : ""}`, { t: "rmGift", id: g.id });
+  await sendSheetAction({ action: "addGift", gift: g }, "⏳ جاري حفظ الهدية...", `✅ تم تسجيل هدية ${m.name}`);
+}
+async function removeGiftCore(id, noLog) {
+  const g = gifts.find((x) => x.id === id); if (!g) return;
+  const m = members.find((x) => x.id === g.memberId) || {};
+  gifts = gifts.filter((x) => x.id !== id); pendingGift.remove[id] = 1; delete pendingGift.add[id]; saveGifts(); renderAll();
+  if (!noLog) logAct("giftdel", `حذف هدية: ${m.name || ""}`, { t: "restoreGift", gift: g });
+  await sendSheetAction({ action: "removeGift", giftId: id }, "⏳ جاري حذف الهدية...", "✅ تم حذف الهدية");
+}
+async function restoreGiftCore(g) {
+  if (gifts.some((x) => x.id === g.id)) return;
+  gifts.push(g); pendingGift.add[g.id] = 1; delete pendingGift.remove[g.id]; saveGifts(); renderAll();
+  await sendSheetAction({ action: "addGift", gift: g }, "⏳ جاري استرجاع الهدية...", "✅ تم استرجاع الهدية");
+}
+
+/* ---------- سجل العمليات ---------- */
+const LOG_ICON = { attend: "✅", unattend: "❌", add: "➕", edit: "✏️", delete: "🗑️", gift: "🎁", giftdel: "🎁" };
+function logAct(type, desc, undo) {
+  logEntries.unshift({ id: "L" + Date.now() + Math.random().toString(36).slice(2, 6), ts: Date.now(), type, desc, undo, undone: false });
+  logEntries = logEntries.slice(0, 150); saveLog(); renderLog();
+}
+function renderLog() {
+  const open = logEntries.filter((e) => !e.undone).length;
+  $("logBadge").textContent = open > 99 ? "99+" : open; $("logBadge").classList.toggle("hidden", !open);
+  $("logList").innerHTML = logEntries.length ? logEntries.map((e) => `<div class="logrow ${e.undone ? "undone" : ""}">
+    <div class="min-w-0"><p class="ld text-sm font-bold">${LOG_ICON[e.type] || "•"} ${esc(e.desc)}</p><p class="text-[11px]" style="color:var(--mute)">${new Date(e.ts).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p></div>
+    ${e.undone ? `<span class="chip g">تم التراجع</span>` : `<button type="button" class="btn gold" style="padding:7px 11px" data-act="undo" data-lid="${esc(e.id)}">↩️ تراجع</button>`}</div>`).join("")
+    : `<p class="text-sm text-slate-400 text-center py-6">لا توجد عمليات مسجلة بعد.</p>`;
+}
+function closeLog() { $("logDrawer").classList.remove("open"); $("logOverlay").classList.remove("open"); }
+async function undoEntry(id) {
+  const e = logEntries.find((x) => x.id === id); if (!e || e.undone) return;
+  const u = e.undo;
+  e.undone = true; saveLog();
+  if (u.t === "unmark") unmark(u.memberId, u.date, true);
+  else if (u.t === "remark") restoreAttendance(u.rec);
+  else if (u.t === "delMember") await deleteMemberCore(u.id, true);
+  else if (u.t === "restoreMember") await restoreMemberCore(u.member, u.att, u.gifts);
+  else if (u.t === "restoreEdit") await restoreEditCore(u.before);
+  else if (u.t === "rmGift") await removeGiftCore(u.id, true);
+  else if (u.t === "restoreGift") await restoreGiftCore(u.gift);
+  renderLog(); setStatus("↩️ تم التراجع: " + e.desc, "success");
+}
+
+/* ---------- ملف الفرد ---------- */
+function openProfile(id) { profileId = id; renderProfile(); $("profileModal").classList.add("open"); }
+function closeProfile() { profileId = null; $("profileModal").classList.remove("open"); }
+function renderProfile() {
+  const m = members.find((x) => x.id === profileId); if (!m) return closeProfile();
+  const keep = ($("giftNote") || {}).value || "", st = memberStats(m), mg = gifts.filter((g) => g.memberId === m.id).sort((a, b) => b.date.localeCompare(a.date));
+  const streak = streakOf(m.id), b = formatBirthday(m.birthday), recent = st.rel.slice(-10);
+  const box = (t, v, x) => `<div class="stat" style="padding:12px"><span class="text-xs font-bold" style="color:var(--mute)">${t}</span><b style="font-size:17px;color:var(--navy)">${v}</b>${x || ""}</div>`;
+  $("profileBody").innerHTML = `
+    <div class="h2"><span>👤 ${esc(m.name)}</span><button type="button" class="btn light" data-act="closeProfile">✕</button></div>
+    <div class="flex flex-wrap gap-2 mb-4"><span class="chip b">${esc(m.grade)}</span>${giftChip(streak)}${st.miss >= 2 ? `<span class="chip" style="background:#FFE4E6;color:#9F1239">⚠️ غاب آخر ${st.miss}</span>` : ""}${b.badge}</div>
+    <div class="grid grid-cols-2 gap-3 mb-4">
+      ${box("📅 تاريخ الانضمام", st.jk ? fmtD(st.jk) : "غير مسجل")}
+      ${box("⏱️ آخر حضور", st.last ? fmtD(st.last) : "لم يحضر بعد")}
+      ${box("✅ نسبة الحضور", st.rate + "%", `<div class="bar ${st.rate >= 70 ? "gr" : st.rate < 40 ? "rd" : ""} mt-2"><i style="width:${st.rate}%"></i></div><span class="text-[11px]" style="color:var(--mute)">${st.attended} من ${st.rel.length} اجتماع</span>`)}
+      ${box("🚫 غياب متتالي", st.miss + " اجتماع")}
+    </div>
+    <p class="text-xs font-bold mb-2">آخر الاجتماعات:</p>
+    <div class="flex flex-wrap gap-1.5 mb-4">${recent.length ? recent.map((d) => `<span class="dot ${st.mine.has(d) ? "y" : "n"}" title="${fmtD(d)}">${st.mine.has(d) ? "✓" : "✗"}</span>`).join("") : `<span class="text-xs text-slate-400">لا توجد اجتماعات بعد</span>`}</div>
+    <p class="text-xs mb-3" style="color:#475569">📱 <strong dir="ltr">${esc(m.phone) || "-"}</strong> • 🎂 <strong>${b.text}</strong></p>
+    <div class="card" style="padding:14px;border-top-color:var(--gold);box-shadow:none;background:#FBF8EC">
+      <p class="font-extrabold text-sm mb-2">🎁 الهدايا المستلمة: ${mg.length ? mg.length : "لم يستلم أي هدية بعد"}</p>
+      <div class="space-y-1.5 mb-3">${mg.map((g) => `<div class="flex items-center justify-between text-xs bg-white rounded-xl border p-2"><span>${fmtD(g.date)} ${g.note ? "• " + esc(g.note) : ""}</span><button type="button" class="btn light" data-act="rmGift" data-gid="${esc(g.id)}">حذف</button></div>`).join("")}</div>
+      <div class="flex gap-2"><input type="text" id="giftNote" placeholder="ملاحظة (اختياري) مثل: كتاب / ميدالية" value="${esc(keep)}" /><button type="button" class="btn gold" style="white-space:nowrap" data-act="giveGift" data-id="${esc(m.id)}">+ تسجيل هدية</button></div>
+      ${streak >= 4 ? `<p class="text-xs mt-2" style="color:#92400E">🎁 مستحق هدية الآن (${streak} اجتماعات متتالية). تسجيل الهدية بيبدأ العدّ من جديد.</p>` : ""}
+    </div>
+    <div class="flex gap-2 mt-4"><button type="button" class="btn navy flex-1" data-act="editFromProfile" data-id="${esc(m.id)}">✏️ تعديل البيانات</button><a class="btn green flex-1" href="${waUrl(m.phone, `أهلاً يا ${m.name} 🙏`)}" target="_blank" rel="noopener">💬 واتساب</a></div>`;
+}
+
+/* ---------- التقارير ---------- */
+function renderStats() {
+  const grades = ["أولى ثانوي", "تانية ثانوي", "تالتة ثانوي"];
+  const rows = grades.map((g) => {
+    const ms = members.filter((m) => m.grade === g); let a = 0, t = 0;
+    ms.forEach((m) => { const st = memberStats(m); a += st.attended; t += st.rel.length; });
+    return { g, n: ms.length, a, t, rate: t ? Math.round((a / t) * 100) : 0 };
+  });
+  const valid = rows.filter((r) => r.t > 0), best = valid.length > 1 ? Math.max(...valid.map((r) => r.rate)) : -1, worst = valid.length > 1 ? Math.min(...valid.map((r) => r.rate)) : -1;
+  $("stageCompare").innerHTML = rows.map((r) => `<div>
+    <div class="flex items-center justify-between mb-1.5 flex-wrap gap-1"><span class="font-extrabold">${r.g} <span class="text-xs font-normal" style="color:var(--mute)">(${r.n} شاب)</span> ${r.t && r.rate === best && best !== worst ? `<span class="chip gr">🏆 الأعلى حضوراً</span>` : ""}${r.t && r.rate === worst && best !== worst ? `<span class="chip g">💡 محتاجة تشجيع</span>` : ""}</span><span class="font-extrabold" style="color:var(--navy)">${r.t ? r.rate + "%" : "—"}</span></div>
+    <div class="bar ${r.rate >= 70 ? "gr" : r.rate < 40 && r.t ? "rd" : ""}"><i style="width:${r.rate}%"></i></div></div>`).join("") + (valid.length ? "" : `<p class="text-sm text-slate-400 text-center py-4">لا توجد بيانات حضور بعد.</p>`);
+  const kind = $("topPeriod").value, all = meetingDates(), today = getTodayKey(), cut = new Date(); cut.setDate(cut.getDate() - 90);
+  const pd = kind === "month" ? all.filter((d) => d.slice(0, 7) === today.slice(0, 7)) : kind === "term" ? all.filter((d) => d >= dateKey(cut)) : all;
+  const rank = members.map((m) => { const st = memberStats(m), rel = pd.filter((d) => !st.jk || d >= st.jk || st.mine.has(d)), a = rel.filter((d) => st.mine.has(d)).length; return { m, a, t: rel.length, r: rel.length ? a / rel.length : 0 }; })
+    .filter((x) => x.a > 0).sort((x, y) => y.a - x.a || y.r - x.r || byName(x.m, y.m)).slice(0, 10);
+  $("topList").innerHTML = rank.length ? rank.map((x, i) => `<div class="row ${i < 3 ? "g" : ""} item" ${delay(i)}>
+    <div class="flex items-center gap-3"><span class="text-xl">${["🥇", "🥈", "🥉"][i] || `<span class="chip n">${i + 1}</span>`}</span><div><p class="font-bold text-sm namebtn" data-act="profile" data-id="${esc(x.m.id)}">${esc(x.m.name)}</p><p class="text-xs" style="color:var(--mute)">${esc(x.m.grade)}</p></div></div>
+    <span class="chip gr">${x.a} من ${x.t} (${Math.round(x.r * 100)}%)</span></div>`).join("") : `<p class="text-sm text-slate-400 text-center py-4">لا توجد اجتماعات مسجلة في هذه الفترة.</p>`;
+  const dates = all.slice().reverse();
+  $("meetingCount").textContent = `${dates.length} اجتماع`;
+  $("meetingLog").innerHTML = dates.length ? dates.map((d, i) => {
+    const present = new Set(allAttendance.filter((a) => a.date === d).map((a) => a.memberId)).size;
+    const total = Math.max(members.filter((m) => { const j = joinKey(m); return !j || j <= d; }).length, present), pct = total ? Math.round((present / total) * 100) : 0;
+    const wd = new Date(d + "T12:00:00").toLocaleDateString("ar-EG", { weekday: "long" });
+    return `<div class="row item" ${delay(i)}><div><p class="font-bold text-sm">${wd} ${fmtD(d)}</p><p class="text-xs" style="color:var(--mute)">حضر ${present} من ${total} (${pct}%)</p></div>
+      <button type="button" class="btn navy" data-act="openDate" data-date="${d}">مراجعة اليوم</button></div>`;
+  }).join("") : `<p class="text-sm text-slate-400 text-center py-4">لم يُسجَّل حضور في أي اجتماع بعد.</p>`;
+}
+
+/* ---------- نسخة احتياطية ---------- */
+const csvCell = (v) => { const t = String(v ?? ""); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+function downloadBlob(name, content, type) {
+  const url = URL.createObjectURL(new Blob([content], { type })), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+function exportCsv() {
+  const dates = meetingDates();
+  const head = ["الاسم", "السنة الدراسية", "التليفون", "تاريخ الميلاد", "تاريخ الانضمام", "إجمالي الحضور", "نسبة الحضور %", "آخر حضور", "عدد الهدايا", ...dates.map(fmtD)];
+  const rows = members.slice().sort(byName).map((m) => { const st = memberStats(m); return [m.name, m.grade, `="${m.phone || ""}"`, fmtD(m.birthday), fmtD(st.jk), st.attended, st.rate, fmtD(st.last), gifts.filter((g) => g.memberId === m.id).length, ...dates.map((d) => (st.mine.has(d) ? "✓" : ""))]; });
+  downloadBlob(`avaPavly-backup-${getTodayKey()}.csv`, "\uFEFF" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n"), "text/csv;charset=utf-8");
+  setStatus(`💾 تم تنزيل نسخة احتياطية (${members.length} شاب، ${dates.length} اجتماع)`, "success");
+}
+function exportJson() {
+  downloadBlob(`avaPavly-full-backup-${getTodayKey()}.json`, JSON.stringify({ exportedAt: new Date().toISOString(), members, attendance: allAttendance, gifts }, null, 2), "application/json");
+  setStatus("🗄️ تم تنزيل النسخة الكاملة (JSON)", "success");
+}
+
+/* ---------- غايبو آخر اجتماع (TXT) ---------- */
+function exportAbsentTxt() {
+  const dates = meetingDates();
+  if (!dates.length) return setStatus("ℹ️ لا يوجد أي اجتماع مسجل بعد", "info");
+  const date = dates[dates.length - 1], ids = new Set(allAttendance.filter((a) => a.date === date).map((a) => a.memberId));
+  const absent = members.filter((m) => { const j = joinKey(m); return !ids.has(m.id) && (!j || j <= date); }).sort(byName);
+  if (!absent.length) return setStatus(`🎉 مفيش غايبين في اجتماع ${fmtD(date)}`, "success");
+  const lines = absent.map((m) => `${m.name} - ${m.phone || "بدون رقم"}`);
+  downloadBlob(`absent-${date}.txt`, "\uFEFF" + `الغايبون في اجتماع ${fmtD(date)} (${absent.length})\r\n\r\n` + lines.join("\r\n"), "text/plain;charset=utf-8");
+  setStatus(`⬇️ تم تنزيل ${absent.length} غايب من اجتماع ${fmtD(date)}`, "success");
+}
+
+/* ---------- ملخص الحضور ---------- */
+function buildSummary(withNames) {
+  const date = $("filterDate").value || getTodayKey(), grades = ["أولى ثانوي", "تانية ثانوي", "تالتة ثانوي"];
+  const ids = new Set(allAttendance.filter((a) => a.date === date).map((a) => a.memberId));
+  const elig = members.filter((m) => { const j = joinKey(m); return !j || j <= date || ids.has(m.id); });
+  const part = (g) => `${g}: ${elig.filter((m) => m.grade === g && ids.has(m.id)).length} من ${elig.filter((m) => m.grade === g).length}`;
+  let t = `حضور اجتماع أسرة آفا بافلي بتاريخ ${fmtD(date)}:\nإجمالي الحضور (${elig.filter((m) => ids.has(m.id)).length}) من (${elig.length}) — ${grades.map(part).join("، ")}`;
+  if (withNames) grades.forEach((g) => { const ns = elig.filter((m) => m.grade === g && ids.has(m.id)).sort(byName); if (ns.length) t += `\n\n${g} (${ns.length}):\n` + ns.map((m, i) => `${i + 1}. ${m.name}`).join("\n"); });
+  return t;
+}
+async function copySummary(withNames) {
+  const text = buildSummary(withNames);
+  try { await navigator.clipboard.writeText(text); } catch (e) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (_) {} ta.remove(); }
+  setStatus("📋 تم نسخ ملخص الحضور، الصقه في الواتساب", "success");
+}
 
 /* ---------- تعديل عضو ---------- */
 let editId = null;
@@ -679,14 +980,19 @@ async function saveEdit() {
   const problem = checkMemberData(name, phone, m.id);
   showErr("editError", problem);
   if (problem) return;
+  const before = { ...m };
   Object.assign(m, { name, phone, grade: $("editGrade").value, birthday: $("editBirthday").value || "" });
+  logAct("edit", `تعديل بيانات: ${before.name}`, { t: "restoreEdit", before });
   if (!m.createdAtMillis) m.createdAtMillis = Date.now();
   allAttendance.forEach((a) => { if (a.memberId === m.id) Object.assign(a, { name: m.name, grade: m.grade, phone: m.phone }); });
   members.sort(byName); saveLocalCache(); renderAll(); closeEdit();
   await sendSheetAction({ action: "addMember", member: m }, `⏳ جاري حفظ تعديلات "${name}"...`, `✅ تم تعديل بيانات "${name}"`);
 }
 $("editModal").addEventListener("click", (e) => { if (e.target.id === "editModal") closeEdit(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeEdit(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeEdit(); closeProfile(); closeLog(); } });
+$("profileModal").addEventListener("click", (e) => { if (e.target.id === "profileModal") closeProfile(); });
+["missThreshold"].forEach((i) => $(i).addEventListener("change", renderDirectory));
+$("topPeriod").addEventListener("change", renderStats);
 
 /* ---------- الأحداث ---------- */
 document.addEventListener("click", async (e) => {
@@ -697,7 +1003,7 @@ document.addEventListener("click", async (e) => {
   const { act, id, date, key, v } = el.dataset;
   if (act === "sync") syncFromSheet(true);
   else if (act === "install") { if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; $("installAppBtn").classList.add("hidden"); } }
-  else if (act === "startScan") startScanner();
+  else if (act === "startScan") { ensureAudio(); startScanner(); }
   else if (act === "stopScan") stopScanner();
   else if (act === "copy") copyText(v, "رقم التليفون");
   else if (act === "attend") { const m = members.find((x) => x.id === id); if (m) markAttendance(m, date, false); }
@@ -714,11 +1020,26 @@ document.addEventListener("click", async (e) => {
     setTimeout(renderWhatsAppTab, 400); /* تأخير حتى لا يتعطل فتح الواتساب */
   } else if (act === "del") {
     const m = members.find((x) => x.id === id); if (!m) return;
-    if (!confirm(`هل أنت متأكد من حذف "${m.name}" من قائمة الشباب؟`)) return;
-    members = members.filter((x) => x.id !== id); allAttendance = allAttendance.filter((a) => a.memberId !== id);
-    saveLocalCache(); renderAll();
-    await sendSheetAction({ action: "deleteMember", memberId: id }, `⏳ جاري حذف "${m.name}"...`, `✅ تم حذف "${m.name}"`);
-  }
+    if (!confirm(`هل أنت متأكد من حذف "${m.name}" من قائمة الشباب؟ (يمكنك التراجع من سجل العمليات)`)) return;
+    await deleteMemberCore(id, false);
+  } else if (act === "qf") { quick = el.dataset.v; renderDirectory(); }
+  else if (act === "exportCsv") exportCsv();
+  else if (act === "exportJson") exportJson();
+  else if (act === "exportAbsent") exportAbsentTxt();
+  else if (act === "toggleSound") { soundOn = !soundOn; localStorage.setItem("avaPavly_sound", soundOn ? "1" : "0"); updateSoundBtn(); fx("success"); }
+  else if (act === "profile") openProfile(id);
+  else if (act === "closeProfile") closeProfile();
+  else if (act === "editFromProfile") { closeProfile(); openEdit(id); }
+  else if (act === "giveGift") giveGift(id, ($("giftNote") || {}).value || "");
+  else if (act === "rmGift") removeGiftCore(el.dataset.gid, false);
+  else if (act === "copySummary") copySummary(false);
+  else if (act === "copySummaryNames") copySummary(true);
+  else if (act === "shareSummary") window.open("https://wa.me/?text=" + encodeURIComponent(buildSummary(true)), "_blank");
+  else if (act === "openDate") { $("filterDate").value = el.dataset.date; switchTab("report"); }
+  else if (act === "openLog") { renderLog(); $("logDrawer").classList.add("open"); $("logOverlay").classList.add("open"); }
+  else if (act === "closeLog") closeLog();
+  else if (act === "clearLog") { if (confirm("مسح سجل العمليات بالكامل؟")) { logEntries = []; saveLog(); renderLog(); } }
+  else if (act === "undo") undoEntry(el.dataset.lid);
 });
 ["filterDate", "filterGrade"].forEach((i) => $(i).addEventListener("change", renderAll));
 $("searchNameInput").addEventListener("input", renderReport);
@@ -747,6 +1068,7 @@ $("waPhotoInput").addEventListener("change", (e) => {
 });
 
 $("scanFileInput").addEventListener("change", (e) => { scanFromImage(e.target.files[0]); e.target.value = ""; });
+updateSoundBtn(); renderLog();
 $("filterDate").value = getTodayKey();
 renderAll();
 syncFromSheet(false);
