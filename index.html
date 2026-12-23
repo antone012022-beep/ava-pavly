@@ -200,7 +200,7 @@ body.locked .login-screen{display:grid}
       <button type="button" class="btn gold" data-act="copySummary">📋 نسخ ملخص الحضور</button>
       <button type="button" class="btn navy" data-act="copySummaryNames">📋 نسخ مع الأسماء</button>
       <button type="button" class="btn green" data-act="shareSummary">💬 إرسال على واتساب</button>
-      <button type="button" class="btn red" data-act="exportAbsent">⬇️ تحميل غايبين آخر اجتماع (TXT)</button>
+      <button type="button" class="btn red" data-act="openDl" data-v="absentLast">⬇️ تنزيل أسماء (TXT)</button>
     </div>
   </div>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -222,6 +222,7 @@ body.locked .login-screen{display:grid}
       <select id="missThreshold" style="width:auto;padding:7px 10px;font-size:12.5px"><option value="2">غاب آخر 2</option><option value="3">غاب آخر 3</option><option value="4">غاب آخر 4</option></select>
     </div>
     <div class="flex flex-wrap gap-2 mb-4">
+      <button type="button" class="btn red" data-act="openDl" data-v="all">⬇️ تنزيل أسماء (TXT)</button>
       <button type="button" class="btn gold" data-act="exportCsv">💾 تنزيل نسخة احتياطية (Excel)</button>
       <button type="button" class="btn light" style="padding:9px 14px;font-size:12.5px" data-act="exportJson">🗄️ نسخة كاملة JSON</button>
     </div>
@@ -318,6 +319,43 @@ body.locked .login-screen{display:grid}
 
 </div>
 
+<div id="dlModal" class="modal-bg"><div class="card wide">
+  <div class="h2"><span>⬇️ تنزيل الأسماء (ملف TXT)</span><button type="button" class="btn light" data-act="closeDl">✕</button></div>
+  <div class="space-y-3">
+    <div><label>إيه اللي عايز تنزّله؟</label>
+      <select id="dlType">
+        <option value="all">📋 القائمة كلها</option>
+        <option value="present">✅ الحاضرون في اجتماع محدد</option>
+        <option value="absent">❌ الغايبون في اجتماع محدد</option>
+        <option value="absentLast">❌ الغايبون في آخر اجتماع</option>
+        <option value="missN">⚠️ الغايبون آخر عدة اجتماعات متتالية</option>
+        <option value="gift">🎁 مستحقو الهدية (4+ متتالية)</option>
+        <option value="bday">🎂 أعياد ميلاد شهر</option>
+        <option value="qrPending">📤 لم يُرسل لهم QR بعد</option>
+      </select></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label>المرحلة</label><select id="dlGrade"><option>الكل</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select></div>
+      <div id="dlDateBox"><label>الاجتماع</label><select id="dlDate"></select></div>
+      <div id="dlNBox"><label>عدد الاجتماعات المتتالية</label><select id="dlN"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div id="dlMonthBox"><label>الشهر</label><select id="dlMonth"></select></div>
+    </div>
+    <div>
+      <label>البيانات اللي تظهر جنب كل اسم</label>
+      <div class="flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
+        <label class="flex items-center gap-1.5" style="margin:0"><input type="checkbox" id="dlPhone" checked style="width:auto" /> رقم التليفون</label>
+        <label class="flex items-center gap-1.5" style="margin:0"><input type="checkbox" id="dlGradeF" style="width:auto" /> السنة الدراسية</label>
+        <label class="flex items-center gap-1.5" style="margin:0"><input type="checkbox" id="dlBday" style="width:auto" /> تاريخ الميلاد</label>
+        <label class="flex items-center gap-1.5" style="margin:0"><input type="checkbox" id="dlCountF" style="width:auto" /> عدد مرات الحضور</label>
+      </div>
+      <div class="flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold mt-2">
+        <label class="flex items-center gap-1.5" style="margin:0"><input type="checkbox" id="dlNum" checked style="width:auto" /> ترقيم الأسماء</label>
+        <label class="flex items-center gap-1.5" style="margin:0"><input type="checkbox" id="dlHeader" checked style="width:auto" /> عنوان وعدد في أول الملف</label>
+      </div>
+    </div>
+    <div><label>معاينة <span id="dlCount" class="chip b"></span></label><textarea id="dlPreview" rows="8" readonly dir="rtl" style="background:#FBF8EC;font-size:13px"></textarea></div>
+    <div class="flex flex-wrap gap-2"><button type="button" class="btn green flex-1" style="padding:12px" data-act="dlDownload">⬇️ تنزيل TXT</button><button type="button" class="btn navy flex-1" style="padding:12px" data-act="dlCopy">📋 نسخ</button></div>
+  </div>
+</div></div>
 <div id="pwModal" class="modal-bg"><div class="card">
   <div class="h2"><span id="pwTitle">🔑 تغيير كلمة السر</span></div>
   <div class="space-y-3">
@@ -350,7 +388,7 @@ body.locked .login-screen{display:grid}
   </div>
 </div>
 <script>
-const SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby9uwY2ce9cpXsM94TPFIr9jjKUwZyJiBqo8ekyhFzycwmO7cCsTQmJ9QH9Ax7sbGCyIA/exec";
+const SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxH5wwmwf2CUzvSbhxZpNRy9dTRKNGIJbWPBIiQwv0tBOLKVFk9_M9PDGRxSJqxWnzv9A/exec";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -364,7 +402,7 @@ const saveLog = () => { try { localStorage.setItem("avaPavly_log", JSON.stringif
 let token = localStorage.getItem("avaPavly_token") || "", currentUser = load("avaPavly_user", null);
 let pendingQr = load("avaPavly_pending_qr", {}), pendingLog = load("avaPavly_pending_log", {}), pendingUndone = load("avaPavly_pending_undone", {}), lastFlush = 0;
 const saveMisc = () => { try { localStorage.setItem("avaPavly_pending_qr", JSON.stringify(pendingQr)); localStorage.setItem("avaPavly_pending_log", JSON.stringify(pendingLog)); localStorage.setItem("avaPavly_pending_undone", JSON.stringify(pendingUndone)); } catch (e) {} };
-let members = load("avaPavly_members_cache", []);
+let members = load("avaPavly_members_cache", []).map((m) => ({ ...m, phone: fixPhone(m.phone) }));
 let allAttendance = load("avaPavly_attendance_cache", []);
 let sentTracker = load("avaPavly_wa_sent", {});
 let html5QrCode = null, cooldown = false, waPhoto = null, deferredInstall = null, currentTab = "scanner", statusTimer = null;
@@ -398,7 +436,7 @@ const isSheetConfigured = () => typeof SHEET_WEB_APP_URL === "string" && SHEET_W
 function normalizeMember(raw) {
   if (!raw || typeof raw !== "object") return null;
   const name = String(raw.name || raw.fullName || raw["الاسم"] || "").trim();
-  const phone = String(raw.phone || raw.mobile || raw.whatsapp || raw["التليفون"] || "").trim();
+  const phone = fixPhone(raw.phone || raw.mobile || raw.whatsapp || raw["التليفون"] || "");
   const grade = String(raw.grade || raw.year || raw["السنة"] || "أولى ثانوي").trim();
   const birthday = String(raw.birthday || raw.birthDate || raw.dob || raw["تاريخ_الميلاد"] || "").trim();
   const id = String(raw.id || raw.memberId || `AP-${name || "member"}-${phone}`).trim();
@@ -421,7 +459,7 @@ function normalizeAttendance(r) {
   const date = normDate(r.date || r["التاريخ"]);
   if (!memberId || !date) return null;
   const mem = members.find((m) => m.id === memberId) || {};
-  return { ...r, memberId, date, docId: `${date}_${memberId}`, name: mem.name || r.name || "", grade: mem.grade || r.grade || "", phone: mem.phone || r.phone || "", time: r.time || "مسجل" };
+  return { ...r, memberId, date, docId: `${date}_${memberId}`, name: mem.name || r.name || "", grade: mem.grade || r.grade || "", phone: fixPhone(mem.phone || r.phone || ""), time: r.time || "مسجل" };
 }
 function applyServerData(data) {
   if (!data || data.ok === false) throw new Error((data && data.error) || "استجابة غير متوقعة");
@@ -613,6 +651,14 @@ $("addUserForm").addEventListener("submit", async (e) => {
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; $("installAppBtn").classList.remove("hidden"); });
 
 /* ---------- أدوات ---------- */
+function fixPhone(v) {
+  let d = String(v ?? "").replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "");
+  if (!d) return "";
+  if (d.startsWith("0020")) d = "0" + d.slice(4);
+  else if (d.startsWith("20") && d.length === 12) d = "0" + d.slice(2);
+  else if (d.length === 10 && /^1[0125]/.test(d)) d = "0" + d; /* الشيت كان يحذف الصفر الأول */
+  return d;
+}
 const normName = (v) => String(v || "").replace(/[\u064B-\u065F\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim().toLowerCase();
 function normPhone(v) {
   let d = String(v || "").replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "");
@@ -940,7 +986,7 @@ $("addMemberForm").addEventListener("submit", async (e) => {
   const problem = checkMemberData($("memberName").value, $("memberPhone").value, null);
   showErr("addError", problem);
   if (problem) return;
-  const m = { id: `AP-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`, name: $("memberName").value.trim(), phone: $("memberPhone").value.trim(), grade: $("memberGrade").value, birthday: $("memberBirthday").value || "", createdAtMillis: Date.now() };
+  const m = { id: `AP-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`, name: $("memberName").value.trim(), phone: fixPhone($("memberPhone").value), grade: $("memberGrade").value, birthday: $("memberBirthday").value || "", createdAtMillis: Date.now() };
   members.push(m); members.sort(byName); saveLocalCache(); renderAll(); showWelcome(m); e.target.reset(); logAct("add", `إضافة شاب: ${m.name}`, { t: "delMember", id: m.id });
   await sendSheetAction({ action: "addMember", member: m }, `⏳ جاري حفظ "${m.name}"...`, `✅ تم حفظ "${m.name}" في Google Sheets`);
 });
@@ -1150,17 +1196,71 @@ function exportJson() {
   setStatus("🗄️ تم تنزيل النسخة الكاملة (JSON)", "success");
 }
 
-/* ---------- غايبو آخر اجتماع (TXT) ---------- */
-function exportAbsentTxt() {
-  const dates = meetingDates();
-  if (!dates.length) return setStatus("ℹ️ لا يوجد أي اجتماع مسجل بعد", "info");
-  const date = dates[dates.length - 1], ids = new Set(allAttendance.filter((a) => a.date === date).map((a) => a.memberId));
-  const absent = members.filter((m) => { const j = joinKey(m); return !ids.has(m.id) && (!j || j <= date); }).sort(byName);
-  if (!absent.length) return setStatus(`🎉 مفيش غايبين في اجتماع ${fmtD(date)}`, "success");
-  const lines = absent.map((m) => `${m.name} - ${m.phone || "بدون رقم"}`);
-  downloadBlob(`absent-${date}.txt`, "\uFEFF" + `الغايبون في اجتماع ${fmtD(date)} (${absent.length})\r\n\r\n` + lines.join("\r\n"), "text/plain;charset=utf-8");
-  setStatus(`⬇️ تم تنزيل ${absent.length} غايب من اجتماع ${fmtD(date)}`, "success");
+/* ---------- تنزيل الأسماء (TXT) بتحكم كامل ---------- */
+const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+function dlBuild() {
+  const type = $("dlType").value, grade = $("dlGrade").value, date = $("dlDate").value, n = Number($("dlN").value) || 2, mo = $("dlMonth").value;
+  const dates = meetingDates(), last = dates[dates.length - 1] || "";
+  const on = (d) => new Set(allAttendance.filter((a) => a.date === d).map((a) => a.memberId));
+  const elig = (m, d) => { const j = joinKey(m); return !j || j <= d; };
+  let list = members.filter((m) => grade === "الكل" || m.grade === grade), title = "", needDate = "";
+  if (type === "all") title = "القائمة كاملة";
+  else if (type === "present") { needDate = date; const ids = on(date); list = list.filter((m) => ids.has(m.id)); title = `الحاضرون في اجتماع ${fmtD(date)}`; }
+  else if (type === "absent") { needDate = date; const ids = on(date); list = list.filter((m) => !ids.has(m.id) && elig(m, date)); title = `الغايبون في اجتماع ${fmtD(date)}`; }
+  else if (type === "absentLast") { needDate = last; const ids = on(last); list = list.filter((m) => !ids.has(m.id) && elig(m, last)); title = `الغايبون في آخر اجتماع (${fmtD(last)})`; }
+  else if (type === "missN") { list = list.filter((m) => memberStats(m).miss >= n); title = `الغايبون آخر ${n} اجتماعات متتالية`; }
+  else if (type === "gift") { list = list.filter((m) => streakOf(m.id) >= 4); title = "مستحقو الهدية (4 اجتماعات متتالية فأكثر)"; }
+  else if (type === "bday") { list = list.filter((m) => String(m.birthday || "").slice(5, 7) === mo).sort((a, b) => String(a.birthday).slice(8, 10) - String(b.birthday).slice(8, 10)); title = `أعياد ميلاد شهر ${MONTHS_AR[Number(mo) - 1]}`; }
+  else if (type === "qrPending") { list = list.filter((m) => !m.qrSentAt); title = "لم يُرسل لهم QR بعد"; }
+  if (type !== "bday") list = list.slice().sort(byName);
+  if (grade !== "الكل") title += ` — ${grade}`;
+  const lines = list.map((m, i) => {
+    const parts = [m.name];
+    if ($("dlPhone").checked) parts.push(m.phone || "بدون رقم");
+    if ($("dlGradeF").checked) parts.push(m.grade);
+    if ($("dlBday").checked) parts.push(m.birthday ? fmtD(m.birthday) : "بدون تاريخ ميلاد");
+    if ($("dlCountF").checked) parts.push(`حضر ${memberStats(m).attended} اجتماع`);
+    return ($("dlNum").checked ? `${i + 1}. ` : "") + parts.join(" - ");
+  });
+  return { type, title, lines, missingDate: (type === "present" || type === "absent" || type === "absentLast") && !needDate };
 }
+function dlText() {
+  const r = dlBuild();
+  if (r.missingDate) return { r, text: "" };
+  return { r, text: (($("dlHeader").checked ? `${r.title} (${r.lines.length})\r\n\r\n` : "") + r.lines.join("\r\n")).trim() };
+}
+function dlUpdate() {
+  const t = $("dlType").value;
+  $("dlDateBox").classList.toggle("hidden", !(t === "present" || t === "absent"));
+  $("dlNBox").classList.toggle("hidden", t !== "missN");
+  $("dlMonthBox").classList.toggle("hidden", t !== "bday");
+  const { r, text } = dlText();
+  $("dlCount").textContent = `${r.lines.length} اسم`;
+  $("dlPreview").value = r.missingDate ? "لا توجد اجتماعات مسجلة بعد." : text || "لا توجد أسماء مطابقة لهذا الاختيار.";
+}
+function openDl(preset) {
+  const dates = meetingDates().slice().reverse();
+  $("dlDate").innerHTML = dates.map((d) => `<option value="${d}">${new Date(d + "T12:00:00").toLocaleDateString("ar-EG", { weekday: "long" })} ${fmtD(d)}</option>`).join("") || `<option value="">لا توجد اجتماعات</option>`;
+  if (!$("dlMonth").options.length) $("dlMonth").innerHTML = MONTHS_AR.map((m, i) => `<option value="${String(i + 1).padStart(2, "0")}">${m}</option>`).join("");
+  $("dlMonth").value = String(new Date().getMonth() + 1).padStart(2, "0");
+  $("dlType").value = preset || "all"; $("dlGrade").value = "الكل";
+  dlUpdate(); $("dlModal").classList.add("open");
+}
+function closeDl() { $("dlModal").classList.remove("open"); }
+function dlDownload() {
+  const { r, text } = dlText();
+  if (!text) return setStatus("ℹ️ لا توجد أسماء لتنزيلها بهذا الاختيار", "info");
+  downloadBlob(`names-${r.type}-${getTodayKey()}.txt`, "\uFEFF" + text, "text/plain;charset=utf-8");
+  setStatus(`⬇️ تم تنزيل ${r.lines.length} اسم: ${r.title}`, "success");
+}
+async function dlCopy() {
+  const { text } = dlText(); if (!text) return;
+  try { await navigator.clipboard.writeText(text); } catch (e) { $("dlPreview").select(); try { document.execCommand("copy"); } catch (_) {} }
+  setStatus("📋 تم نسخ القائمة", "success");
+}
+$("dlModal").addEventListener("input", dlUpdate);
+$("dlModal").addEventListener("change", dlUpdate);
+$("dlModal").addEventListener("click", (e) => { if (e.target.id === "dlModal") closeDl(); });
 
 /* ---------- ملخص الحضور ---------- */
 function buildSummary(withNames) {
@@ -1190,7 +1290,7 @@ function openEdit(id) {
 function closeEdit() { $("editModal").classList.remove("open"); editId = null; }
 async function saveEdit() {
   const m = members.find((x) => x.id === editId); if (!m) return closeEdit();
-  const name = $("editName").value.trim(), phone = $("editPhone").value.trim();
+  const name = $("editName").value.trim(), phone = fixPhone($("editPhone").value);
   const problem = checkMemberData(name, phone, m.id);
   showErr("editError", problem);
   if (problem) return;
@@ -1203,7 +1303,7 @@ async function saveEdit() {
   await sendSheetAction({ action: "addMember", member: m }, `⏳ جاري حفظ تعديلات "${name}"...`, `✅ تم تعديل بيانات "${name}"`);
 }
 $("editModal").addEventListener("click", (e) => { if (e.target.id === "editModal") closeEdit(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeEdit(); closeProfile(); closeLog(); closePw(); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeEdit(); closeProfile(); closeLog(); closePw(); closeDl(); } });
 $("profileModal").addEventListener("click", (e) => { if (e.target.id === "profileModal") closeProfile(); });
 ["missThreshold"].forEach((i) => $(i).addEventListener("change", renderDirectory));
 $("topPeriod").addEventListener("change", renderStats);
@@ -1241,7 +1341,10 @@ document.addEventListener("click", async (e) => {
   } else if (act === "qf") { quick = el.dataset.v; renderDirectory(); }
   else if (act === "exportCsv") exportCsv();
   else if (act === "exportJson") exportJson();
-  else if (act === "exportAbsent") exportAbsentTxt();
+  else if (act === "openDl") openDl(el.dataset.v);
+  else if (act === "closeDl") closeDl();
+  else if (act === "dlDownload") dlDownload();
+  else if (act === "dlCopy") dlCopy();
   else if (act === "toggleSound") { soundOn = !soundOn; localStorage.setItem("avaPavly_sound", soundOn ? "1" : "0"); updateSoundBtn(); fx("success"); }
   else if (act === "profile") openProfile(id);
   else if (act === "closeProfile") closeProfile();
