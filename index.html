@@ -117,6 +117,63 @@ body.locked .login-screen{display:grid}
 .login-card{width:100%;max-width:400px;text-align:center;animation:pop .6s var(--ease) both}
 .login-card .logo{margin-bottom:6px}
 .userchip{background:rgba(255,255,255,.12);color:var(--gold2);border:1px solid rgba(201,162,39,.5)}
+.tabs{display:none!important}
+body{padding-bottom:110px!important;font-size:15px}
+.text-xs{font-size:13px!important}.text-\[11px\]{font-size:12px!important}.chip{font-size:12.5px}
+body.bigfont #appRoot{zoom:1.15}
+.hero{padding:18px 16px}.hero .logo{width:52px;height:52px;margin-bottom:6px;font-size:18px}
+/* الذهبي للتمييز فقط */
+.card{border-top:1px solid var(--line)}.card.red{border-top:3px solid var(--red)}.card.green{border-top:3px solid var(--green)}
+.row:hover{border-color:#B8C2D6}.qf:hover{border-color:#B8C2D6}
+.btn.gold{background:#fff;color:#7A5F0E;border:1.5px solid #E3D29A;box-shadow:none}.btn.gold:hover{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy)}
+/* الشريط السفلي */
+.bnbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:flex-end;justify-content:space-around;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));
+ background:rgba(255,255,255,.88);backdrop-filter:blur(16px);border-top:1px solid var(--line);box-shadow:0 -12px 30px -18px rgba(11,18,32,.35)}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border:0;background:none;color:#64748B;font:700 12px Cairo,sans-serif;cursor:pointer;transition:all .3s var(--ease);border-radius:14px}
+.bn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}
+.bn.on{color:var(--navy)}.bn.on svg{transform:translateY(-2px);stroke:var(--gold);stroke-width:2.2}.bn.on span{border-bottom:2px solid var(--gold)}
+.bn:active{transform:scale(.92)}
+.bn.fab{margin-top:-26px}.bn.fab i{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;color:var(--gold2);background:linear-gradient(135deg,var(--navy),var(--navy2));box-shadow:0 12px 24px -8px rgba(11,18,32,.65),0 0 0 5px #fff}
+.bn.fab svg{width:28px;height:28px;stroke:var(--gold2)}.bn.fab.on svg{transform:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:66;background:#fff;border-radius:26px 26px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .45s var(--ease);box-shadow:0 -20px 50px -20px rgba(11,18,32,.5)}
+.sheet.open{transform:none}.grab{width:44px;height:5px;border-radius:9px;background:#D5D9E2;margin:0 auto 14px}
+.sheetgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px;margin:auto}
+.si{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:18px;border:1px solid var(--line);background:#FBF9F3;font:700 13px Cairo,sans-serif;color:var(--ink);cursor:pointer;transition:all .25s var(--ease)}
+.si:hover{transform:translateY(-3px);box-shadow:0 12px 20px -14px rgba(11,18,32,.5)}.si svg{width:26px;height:26px;fill:none;stroke:var(--navy);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* الرئيسية */
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px;border-radius:20px;border:1px solid var(--line);background:#fff;cursor:pointer;text-align:right;font-family:inherit;transition:all .3s var(--ease);box-shadow:0 10px 24px -18px rgba(11,18,32,.4)}
+.tile:hover{transform:translateY(-4px);box-shadow:0 18px 30px -16px rgba(11,18,32,.45)}
+.tile .tnum{font-size:34px;font-weight:800;line-height:1.1}.tile .tlab{font-size:13px;font-weight:700;color:var(--mute)}
+.tile.t-g{border-inline-start:5px solid #10B981}.tile.t-b{border-inline-start:5px solid #6366F1}.tile.t-y{border-inline-start:5px solid var(--gold)}.tile.t-r{border-inline-start:5px solid var(--red)}
+/* الكاميرا */
+.scanbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-weight:800;color:var(--navy)}
+#reader{max-width:560px!important;min-height:min(60vh,420px)!important}
+.scanflash{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center;pointer-events:none}
+.scanflash.show{display:flex;animation:fade .15s}.scanflash.ok{background:rgba(5,150,105,.95)}.scanflash.warn{background:rgba(217,119,6,.95)}.scanflash.err{background:rgba(225,29,72,.95)}
+.sf-ic{width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:66px;font-weight:800;animation:pop .45s var(--ease)}
+.sf-name{font-size:36px;font-weight:800;padding:0 16px}.sf-sub{font-size:18px;opacity:.92}
+/* قائمة الأسماء */
+.g1{--gc:#0D9488}.g2{--gc:#4F46E5}.g3{--gc:#E11D48}
+.row.dcard{flex-wrap:nowrap;border-inline-start:5px solid var(--gc)}
+.avatar{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;background:var(--gc);cursor:pointer;box-shadow:0 8px 16px -8px var(--gc)}
+.chip.sg{background:color-mix(in srgb,var(--gc) 14%,white);color:var(--gc)}
+.bar.thin{height:7px;width:64px;display:inline-block}
+details.more{position:relative}details.more summary{list-style:none;cursor:pointer;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;font-weight:800;background:#fff;border:1px solid var(--line);color:#475569;transition:all .25s}
+details.more summary::-webkit-details-marker{display:none}details.more summary:hover,details.more[open] summary{background:var(--navy);color:#fff}
+details.more .menu{position:absolute;inset-inline-end:0;top:44px;z-index:25;min-width:190px;padding:6px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 20px 40px -16px rgba(11,18,32,.5);animation:pop .25s var(--ease)}
+.menu>*{display:block;width:100%;text-align:right;padding:10px 12px;border-radius:10px;border:0;background:none;font:700 13.5px Cairo,sans-serif;color:var(--ink);cursor:pointer;text-decoration:none}.menu>*:hover{background:#F6F1DF}
+.emptybox{text-align:center;padding:28px 10px;color:var(--mute)}.emptybox .eic{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:linear-gradient(135deg,#FBF3DC,#fff);border:1px dashed #E3D29A;animation:floaty 3s ease-in-out infinite}
+.sk{height:76px;border-radius:16px;background:linear-gradient(90deg,#EEE9DA 25%,#F8F5EC 50%,#EEE9DA 75%);background-size:200% 100%;animation:shine 1.4s linear infinite;margin-bottom:10px}
+.cf{position:fixed;top:-14px;width:9px;height:14px;z-index:95;border-radius:2px;animation:fall 1.9s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translate(var(--dx),108vh) rotate(560deg)}}
+/* الوضع الداكن */
+body.dark{color:#E8ECF4;background:#0A0F1B!important}
+body.dark .card,body.dark .row,body.dark .stat,body.dark .logrow,body.dark .drawer,body.dark .qf,body.dark .tile,body.dark .sheet,body.dark .si,body.dark details.more summary,body.dark .menu,body.dark input,body.dark select,body.dark textarea{background:#131C2E!important;color:#E8ECF4!important;border-color:#26324A!important}
+body.dark .row.r{background:#2A1620!important}body.dark .row.g{background:#12261F!important}body.dark .bnbar{background:rgba(15,22,38,.9);border-color:#26324A}
+body.dark .h2,body.dark h1,body.dark h2,body.dark h3,body.dark [style*="color:var(--navy)"],body.dark .bn.on,body.dark .scanbar{color:#E8ECF4!important}
+body.dark .btn.light,body.dark .btn.gold{background:#1B2740!important;color:#F1D77A!important;border-color:#4A3E15!important}body.dark .menu>*:hover{background:#1B2740}
+body.dark .bn.fab i{box-shadow:0 12px 24px -8px #000,0 0 0 5px #0A0F1B}body.dark .sk{background:linear-gradient(90deg,#16213A 25%,#1C2947 50%,#16213A 75%);background-size:200% 100%}
+body.locked .bnbar,body.locked .sheet,body.locked .scanflash{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -162,11 +219,21 @@ body.locked .login-screen{display:grid}
   <button type="button" class="tab hidden" id="tab-admin" data-tab="admin">🔐 الخدام</button>
 </nav>
 
+<!-- الرئيسية -->
+<section id="section-home" class="tab-animate space-y-5">
+  <div class="card" style="padding:18px 20px">
+    <p id="homeDate" class="text-xs" style="color:var(--mute)"></p>
+    <h2 id="homeGreet" class="text-xl font-extrabold" style="color:var(--navy)"></h2>
+    <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn green" data-tab="scanner">📷 تسجيل الحضور</button><button type="button" class="btn navy" data-tab="report">📊 تقرير اليوم</button><button type="button" class="btn light" style="padding:9px 14px;font-size:12.5px" data-tab="members">➕ شاب جديد</button></div>
+  </div>
+  <div id="homeTiles" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+  <div class="card"><div class="h2"><span>🎂 أعياد الميلاد القادمة</span><span class="chip b">7 أيام</span></div><div id="homeBday" class="space-y-2"></div></div>
+</section>
+
 <!-- الماسح -->
-<section id="section-scanner" class="tab-animate">
+<section id="section-scanner" class="hidden">
   <div class="card text-center mb-6">
-    <h2 class="text-lg font-extrabold mb-1" style="color:var(--navy)">وجّه الكاميرا نحو كود الشاب</h2>
-    <p class="text-xs mb-4" style="color:var(--mute)">يتم تسجيل الحضور فوراً في اجتماع اليوم</p>
+    <div class="scanbar"><span>وجّه الكاميرا نحو كود الشاب</span><span id="scanToday" class="chip gr">0 حاضر اليوم</span></div>
     <div class="flex justify-center gap-3 mb-4">
       <button type="button" id="startScanBtn" class="btn green pulse" data-act="startScan">▶ تشغيل الكاميرا</button>
       <button type="button" id="stopScanBtn" class="btn red hidden" data-act="stopScan">■ إيقاف الكاميرا</button>
@@ -319,6 +386,26 @@ body.locked .login-screen{display:grid}
 
 </div>
 
+<div id="scanFlash" class="scanflash"><div class="sf-ic" id="sfIc"></div><div class="sf-name" id="sfName"></div><div class="sf-sub" id="sfSub"></div></div>
+<nav class="bnbar" id="bnbar">
+  <button type="button" class="bn on" data-tab="home" data-nav="home"><i data-ic="home"></i><span>الرئيسية</span></button>
+  <button type="button" class="bn" data-tab="report" data-nav="report"><i data-ic="list"></i><span>الحضور</span></button>
+  <button type="button" class="bn fab" data-tab="scanner" data-nav="scanner"><i data-ic="camera"></i><span>الكاميرا</span></button>
+  <button type="button" class="bn" data-tab="directory" data-nav="directory"><i data-ic="users"></i><span>الأسماء</span></button>
+  <button type="button" class="bn" data-act="openMore" data-nav="more"><i data-ic="grid"></i><span>المزيد</span></button>
+</nav>
+<div id="moreOverlay" class="overlay" data-act="closeMore"></div>
+<div id="moreSheet" class="sheet"><div class="grab"></div><div class="sheetgrid">
+  <button type="button" class="si" data-tab="stats"><i data-ic="chart"></i><span>التقارير</span></button>
+  <button type="button" class="si" data-tab="whatsapp"><i data-ic="chat"></i><span>رسائل الواتساب</span></button>
+  <button type="button" class="si" data-tab="members"><i data-ic="userplus"></i><span>إضافة شباب</span></button>
+  <button type="button" class="si hidden" id="moreAdmin" data-tab="admin"><i data-ic="shield"></i><span>الخدام</span></button>
+  <button type="button" class="si" data-act="openLog"><i data-ic="clock"></i><span>سجل العمليات</span></button>
+  <button type="button" class="si" data-act="toggleDark"><i data-ic="moon"></i><span>الوضع الداكن</span></button>
+  <button type="button" class="si" data-act="toggleBig"><i data-ic="text"></i><span>تكبير الخط</span></button>
+  <button type="button" class="si" data-act="changePw"><i data-ic="key"></i><span>كلمة السر</span></button>
+  <button type="button" class="si" data-act="logout"><i data-ic="logout"></i><span>خروج</span></button>
+</div></div>
 <div id="dlModal" class="modal-bg"><div class="card wide">
   <div class="h2"><span>⬇️ تنزيل الأسماء (ملف TXT)</span><button type="button" class="btn light" data-act="closeDl">✕</button></div>
   <div class="space-y-3">
@@ -405,7 +492,7 @@ const saveMisc = () => { try { localStorage.setItem("avaPavly_pending_qr", JSON.
 let members = load("avaPavly_members_cache", []).map((m) => ({ ...m, phone: fixPhone(m.phone) }));
 let allAttendance = load("avaPavly_attendance_cache", []);
 let sentTracker = load("avaPavly_wa_sent", {});
-let html5QrCode = null, cooldown = false, waPhoto = null, deferredInstall = null, currentTab = "scanner", statusTimer = null;
+let html5QrCode = null, cooldown = false, waPhoto = null, deferredInstall = null, currentTab = "home", statusTimer = null, loaded = false;
 
 function saveLocalCache() {
   try {
@@ -493,6 +580,7 @@ function applyServerData(data) {
     gifts.forEach((g) => { if (pendingGift.add[g.id] && !map.has(g.id)) map.set(g.id, g); });
     gifts = [...map.values()]; saveGifts();
   }
+  loaded = true;
   if (Array.isArray(data.log)) {
     const map = new Map();
     data.log.forEach((e) => e && e.id && map.set(e.id, { ...e, undone: e.undone === true }));
@@ -565,7 +653,7 @@ function forceLogout(msg) {
   localStorage.removeItem("avaPavly_token"); localStorage.removeItem("avaPavly_user");
   clearLocalData(); stopScanner(); closeEdit(); closeProfile(); closeLog(); closePw();
   document.body.classList.add("locked");
-  switchTab("scanner");
+  switchTab("home");
   showErr("loginError", msg || "");
   $("loginPass").value = "";
 }
@@ -573,7 +661,7 @@ function startApp() {
   document.body.classList.remove("locked");
   const admin = currentUser.role === "admin";
   $("userLabel").textContent = `👤 ${currentUser.name} • ${admin ? "المسؤول العام" : "خادم"}`;
-  $("tab-admin").classList.toggle("hidden", !admin);
+  $("tab-admin").classList.toggle("hidden", !admin); $("moreAdmin").classList.toggle("hidden", !admin);
   $("clearLogBtn").classList.toggle("hidden", !admin);
   renderLog(); renderAll(); syncFromSheet(false);
 }
@@ -753,12 +841,48 @@ function downloadWaPhoto() {
 }
 const welcomeMsg = (m) => `أهلاً بك يا ${m.name} في أسرة آفا بافلي شباب ثانوي ❤️\nرقم الـ ID الخاص بك لتسجيل الحضور: ${m.id}\nيرجى حفظ صورة كود الـ QR المرفقة لإظهارها عند الدخول.`;
 
+/* ---------- واجهة: أيقونات، الرئيسية، لمسات ---------- */
+const ICP = { home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>', list: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 14l2 2 4-4"/>', camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.5.2 4 1.8 4.5 4.5"/>', grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', userplus: '<circle cx="10" cy="8" r="3.5"/><path d="M3 20c.6-3.5 3.2-5.5 7-5.5M18 9v6M15 12h6"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>', moon: '<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>', text: '<path d="M3 19L9 5l6 14M5.5 14h7"/><path d="M19 8v6M16 11h6"/>', key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>', logout: '<path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/>' };
+document.querySelectorAll("[data-ic]").forEach((el) => (el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICP[el.dataset.ic] || ""}</svg>`));
+const emptyBox = (ic, t) => `<div class="emptybox"><div class="eic">${ic}</div><p class="text-sm font-bold">${t}</p></div>`;
+const skel = (n) => '<div class="sk"></div>'.repeat(n);
+const gradeCls = (g) => (String(g).includes("أولى") ? "g1" : String(g).includes("تانية") ? "g2" : "g3");
+const initialOf = (n) => (String(n || "؟").trim()[0] || "؟");
+let flashT;
+function scanFlash(kind, name, sub) {
+  const f = $("scanFlash"); f.className = "scanflash show " + kind;
+  $("sfIc").textContent = { ok: "✓", warn: "!", err: "✕" }[kind]; $("sfName").textContent = name; $("sfSub").textContent = sub || "";
+  clearTimeout(flashT); flashT = setTimeout(() => f.classList.remove("show"), 1700);
+}
+function confetti() {
+  const cols = ["#F1D77A", "#C9A227", "#10B981", "#6366F1", "#F43F5E"];
+  for (let i = 0; i < 48; i++) { const d = document.createElement("i"); d.className = "cf"; d.style.cssText = `left:${Math.random() * 100}vw;background:${cols[i % 5]};animation-delay:${Math.random() * 0.3}s;--dx:${(Math.random() - 0.5) * 180}px`; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
+}
+function applyPrefs() { document.body.classList.toggle("dark", localStorage.getItem("avaPavly_dark") === "1"); document.body.classList.toggle("bigfont", localStorage.getItem("avaPavly_big") === "1"); }
+function togglePref(k) { localStorage.setItem(k, localStorage.getItem(k) === "1" ? "0" : "1"); applyPrefs(); }
+function openMore() { $("moreSheet").classList.add("open"); $("moreOverlay").classList.add("open"); }
+function closeMore() { $("moreSheet").classList.remove("open"); $("moreOverlay").classList.remove("open"); }
+function renderHome() {
+  const today = getTodayKey(), h = new Date().getHours(), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  $("homeGreet").textContent = `${h < 12 ? "صباح الخير" : "مساء الخير"} يا ${currentUser ? currentUser.name : ""} 👋`;
+  $("homeDate").textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const all = members.map((m) => ({ m, st: memberStats(m), s: streakOf(m.id) })), present = new Set(allAttendance.filter((a) => a.date === today).map((a) => a.memberId)).size;
+  const bm = all.filter((x) => String(x.m.birthday || "").slice(5, 7) === today.slice(5, 7)).length;
+  const tile = (cls, n, lab, attr) => `<button type="button" class="tile ${cls}" ${attr}><span class="tnum">${n}</span><span class="tlab">${lab}</span></button>`;
+  $("homeTiles").innerHTML = tile("t-g", `${present}<span class="text-sm font-bold" style="color:var(--mute)"> / ${members.length}</span>`, "حاضرون اليوم", 'data-tab="scanner"') + tile("t-b", bm, "🎂 أعياد ميلاد الشهر", 'data-act="goQuick" data-v="bday"') + tile("t-y", all.filter((x) => x.s >= 4).length, "🎁 مستحقو الهدية", 'data-act="goQuick" data-v="gift"') + tile("t-r", all.filter((x) => x.st.miss >= 2).length, "⚠️ غياب متكرر", 'data-act="goQuick" data-v="miss"');
+  const up = members.filter((m) => m.birthday).map((m) => { const [, mm, dd] = String(m.birthday).slice(0, 10).split("-"); let d = new Date(t0.getFullYear(), mm - 1, dd); if (d < t0) d.setFullYear(d.getFullYear() + 1); return { m, diff: Math.round((d - t0) / 864e5), dd, mm }; }).filter((x) => x.diff <= 7).sort((a, b) => a.diff - b.diff);
+  $("homeBday").innerHTML = up.length ? up.map((x) => `<div class="row item" style="padding:10px 14px"><div class="flex items-center gap-3"><div class="avatar ${gradeCls(x.m.grade)}" style="width:40px;height:40px;font-size:17px" data-act="profile" data-id="${esc(x.m.id)}">${esc(initialOf(x.m.name))}</div><div><p class="font-bold text-sm">${esc(x.m.name)}</p><p class="text-xs" style="color:var(--mute)">${x.dd}/${x.mm} • ${x.diff === 0 ? "🎉 النهاردة!" : x.diff === 1 ? "بكرة" : `بعد ${x.diff} أيام`}</p></div></div><a class="btn green" style="padding:7px 12px" target="_blank" rel="noopener" href="${waUrl(x.m.phone, `كل سنة وإنت طيب يا ${x.m.name} 🎂🎉 ربنا يفرّح قلبك`)}">💬 تهنئة</a></div>`).join("") : emptyBox("🎈", "مفيش أعياد ميلاد في الأسبوع الجاي");
+}
+
 /* ---------- التبويبات ---------- */
 function switchTab(tab) {
   currentTab = tab;
   if (tab !== "scanner") stopScanner();
+  const navKey = ["stats", "whatsapp", "members", "admin"].includes(tab) ? "more" : tab;
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
-  ["scanner", "report", "directory", "stats", "whatsapp", "members", "admin"].forEach((k) => {
+  document.querySelectorAll(".bn").forEach((b) => b.classList.toggle("on", b.dataset.nav === navKey));
+  closeMore();
+  ["home", "scanner", "report", "directory", "stats", "whatsapp", "members", "admin"].forEach((k) => {
     const s = $("section-" + k);
     if (k === tab) { s.classList.remove("hidden", "tab-animate"); void s.offsetWidth; s.classList.add("tab-animate"); }
     else s.classList.add("hidden");
@@ -769,6 +893,7 @@ function switchTab(tab) {
 }
 function renderAll() {
   renderTodayAttendance();
+  if (currentTab === "home") renderHome();
   if (currentTab === "report") renderReport();
   if (currentTab === "directory") renderDirectory();
   if (currentTab === "whatsapp") renderWhatsAppTab();
@@ -779,6 +904,7 @@ function renderAll() {
 
 /* ---------- العرض ---------- */
 function renderDirectory() {
+  if (!loaded && !members.length) { $("directoryList").innerHTML = skel(5); return; }
   const q = $("directorySearchInput").value.trim().toLowerCase(), g = $("directoryGradeFilter").value;
   const cm = String(new Date().getMonth() + 1).padStart(2, "0"), thr = Number($("missThreshold").value) || 2;
   const all = members.map((m) => ({ m, st: memberStats(m), streak: streakOf(m.id) }));
@@ -794,17 +920,24 @@ function renderDirectory() {
   $("directoryCountBadge").textContent = `${list.length} اسم`;
   const empty = { bday: "مفيش أعياد ميلاد الشهر ده 🎈", gift: "لا يوجد مستحقو هدية حالياً.", miss: "ممتاز! مفيش غياب متكرر 🎉" }[quick] || "لا توجد أسماء ظاهرة. أضف أعضاء أو انتظر التحديث التلقائي.";
   $("directoryList").innerHTML = list.length ? list.map(({ m, st, streak }, i) => {
-    const b = formatBirthday(m.birthday), missChip = st.miss >= thr ? `<span class="chip" style="background:#FFE4E6;color:#9F1239">⚠️ غاب آخر ${st.miss}</span>` : "";
-    return `<div class="row item" ${delay(i)}>
-      <div class="space-y-1.5">
-        <div class="flex flex-wrap items-center gap-2"><span class="chip n">${i + 1}</span><h3 class="font-extrabold namebtn" style="color:var(--navy)" data-act="profile" data-id="${esc(m.id)}">${esc(m.name) || "بدون اسم"}</h3><span class="chip b">${esc(m.grade)}</span>${giftChip(streak)}${missChip}${qrChip(m)}${b.badge}</div>
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs sm:text-sm" style="color:#475569">
-          <span>📱 <strong dir="ltr">${esc(m.phone) || "-"}</strong> ${m.phone ? `<button type="button" class="btn light" data-act="copy" data-v="${esc(m.phone)}">نسخ</button>` : ""}</span>
-          <span>🎂 <strong>${b.text}</strong></span>
-          <span>✅ <strong class="text-emerald-700">${st.attended} اجتماع (${st.rate}%)</strong></span>
+    const b = formatBirthday(m.birthday), gc = gradeCls(m.grade), missChip = st.miss >= thr ? `<span class="chip" style="background:#FFE4E6;color:#9F1239">⚠️ غاب آخر ${st.miss}</span>` : "";
+    return `<div class="row dcard ${gc} item" ${delay(i)}>
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <div class="avatar ${gc}" data-act="profile" data-id="${esc(m.id)}">${esc(initialOf(m.name))}</div>
+        <div class="min-w-0 flex-1">
+          <h3 class="font-extrabold namebtn" style="color:var(--navy)" data-act="profile" data-id="${esc(m.id)}">${esc(m.name) || "بدون اسم"}</h3>
+          <div class="flex flex-wrap items-center gap-1.5 mt-1"><span class="chip sg ${gc}">${esc(m.grade)}</span>${giftChip(streak)}${missChip}${qrChip(m)}${b.badge}</div>
+          <div class="flex items-center gap-2 mt-1.5 text-xs" style="color:#475569"><strong dir="ltr">${esc(m.phone) || "-"}</strong><span class="bar thin ${st.rate >= 70 ? "gr" : st.rate < 40 && st.rel.length ? "rd" : ""}"><i style="width:${st.rate}%"></i></span><b>${st.rate}%</b><span>(${st.attended} اجتماع)</span></div>
         </div></div>
-      <div class="flex flex-wrap gap-2"><button type="button" class="btn navy" data-act="profile" data-id="${esc(m.id)}">👤 الملف</button><button type="button" class="btn gold" data-act="card" data-id="${esc(m.id)}">🖼️ الكارت</button><a href="${waUrl(m.phone, welcomeMsg(m))}" target="_blank" rel="noopener" class="btn green" data-act="sendqr" data-id="${esc(m.id)}">📤 ${m.qrSentAt ? "إعادة إرسال QR" : "إرسال QR"}</a></div></div>`;
-  }).join("") : `<p class="text-sm text-slate-400 text-center py-6">${empty}</p>`;
+      <div class="flex items-center gap-2 shrink-0"><button type="button" class="btn navy" data-act="profile" data-id="${esc(m.id)}">الملف</button>
+        <details class="more"><summary>⋯</summary><div class="menu">
+          <button type="button" data-act="card" data-id="${esc(m.id)}">🖼️ تنزيل الكارت</button>
+          <a href="${waUrl(m.phone, welcomeMsg(m))}" target="_blank" rel="noopener" data-act="sendqr" data-id="${esc(m.id)}">📤 ${m.qrSentAt ? "إعادة إرسال QR" : "إرسال QR"}</a>
+          <a href="${waUrl(m.phone, `أهلاً يا ${m.name || ""} 🙏`)}" target="_blank" rel="noopener">💬 واتساب</a>
+          <button type="button" data-act="edit" data-id="${esc(m.id)}">✏️ تعديل البيانات</button>
+          ${m.phone ? `<button type="button" data-act="copy" data-v="${esc(m.phone)}">📋 نسخ الرقم</button>` : ""}
+        </div></details></div></div>`;
+  }).join("") : emptyBox({ bday: "🎈", gift: "🎁", miss: "🎉" }[quick] || "🔎", empty);
 }
 
 function renderMembers() {
@@ -834,11 +967,11 @@ function renderMembers() {
 function renderTodayAttendance() {
   const today = getTodayKey();
   const list = allAttendance.filter((a) => a.date === today).sort(byName);
-  $("attendanceCount").textContent = `${list.length} حاضر`;
+  $("attendanceCount").textContent = `${list.length} حاضر`; $("scanToday").textContent = `${list.length} حاضر اليوم`;
   $("attendanceList").innerHTML = list.length ? list.map((a, i) => `<div class="row g item" ${delay(i)}>
     <div><p class="font-bold text-sm">${esc(a.name)} ${giftChip(streakOf(a.memberId), "هدية")}</p><p class="text-xs" style="color:var(--mute)">${esc(a.grade)}</p></div>
     <span class="chip gr">⏰ ${esc(a.time)}</span></div>`).join("")
-    : `<p class="text-sm text-slate-400 text-center py-4">لم يتم تسجيل حضور أي شاب اليوم بعد...</p>`;
+    : emptyBox("📷", "لم يُسجَّل حضور أي شاب اليوم بعد");
 }
 
 function getFiltered() {
@@ -906,7 +1039,7 @@ function fx(type) {
 function updateSoundBtn() { $("soundBtn").textContent = soundOn ? "🔊 الصوت والاهتزاز: يعمل" : "🔇 الصوت والاهتزاز: متوقف"; }
 function markAttendance(member, date, fromScanner, noLog) {
   if (allAttendance.some((a) => a.memberId === member.id && a.date === date)) {
-    if (fromScanner) { showFeedback(`ℹ️ ${member.name} مسجل حضور بالفعل اليوم!`, "warning"); fx("warn"); }
+    if (fromScanner) { showFeedback(`ℹ️ ${member.name} مسجل حضور بالفعل اليوم!`, "warning"); fx("warn"); scanFlash("warn", member.name, "مسجل حضور بالفعل اليوم"); }
     return;
   }
   const now = new Date(), time = now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
@@ -917,6 +1050,9 @@ function markAttendance(member, date, fromScanner, noLog) {
     const s = streakOf(member.id);
     showFeedback(`✅ تم تسجيل حضور: ${member.name} (${time}) • إجمالي حضوره: ${totalAttended(member.id)}${s >= 4 ? ` — 🎁 مستحق هدية (${s} متتالية)` : ""}`, "success");
     fx("success");
+    const bd = formatBirthday(member.birthday).badge.includes("اليوم");
+    scanFlash("ok", member.name, `${member.grade} • ${time}${s >= 4 ? " • 🎁 مستحق هدية!" : ""}${bd ? " • 🎂 عيد ميلاده النهاردة!" : ""}`);
+    if (s === 4 || bd) confetti();
   }
   pushAction({ action: "markAttendance", record: rec });
 }
@@ -937,7 +1073,7 @@ function onScanSuccess(text) {
   if (cooldown) return;
   cooldown = true; setTimeout(() => (cooldown = false), 1500);
   const id = String(text || "").trim(), m = members.find((x) => x.id === id) || members.find((x) => x.id && id.includes(x.id));
-  if (!m) { fx("error"); return showFeedback(`⚠️ كود غير مسجل في الأسرة (${id})`, "error"); }
+  if (!m) { fx("error"); scanFlash("err", "كود غير معروف", "هذا الكود غير مسجل في الأسرة"); return showFeedback(`⚠️ كود غير مسجل في الأسرة (${id})`, "error"); }
   markAttendance(m, getTodayKey(), true);
 }
 async function startScanner() {
@@ -1099,7 +1235,7 @@ function renderLog() {
   $("logList").innerHTML = logEntries.length ? logEntries.map((e) => `<div class="logrow ${e.undone ? "undone" : ""}">
     <div class="min-w-0"><p class="ld text-sm font-bold">${LOG_ICON[e.type] || "•"} ${esc(e.desc)}</p><p class="text-[11px]" style="color:var(--mute)">${e.user ? "👤 " + esc(e.user) + " • " : ""}${new Date(e.ts).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p></div>
     ${e.undone ? `<span class="chip g">تم التراجع</span>` : `<button type="button" class="btn gold" style="padding:7px 11px" data-act="undo" data-lid="${esc(e.id)}">↩️ تراجع</button>`}</div>`).join("")
-    : `<p class="text-sm text-slate-400 text-center py-6">لا توجد عمليات مسجلة بعد.</p>`;
+    : emptyBox("🕘", "لا توجد عمليات مسجلة بعد");
 }
 function closeLog() { $("logDrawer").classList.remove("open"); $("logOverlay").classList.remove("open"); }
 async function undoEntry(id) {
@@ -1315,6 +1451,7 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-act]");
   if (!el) return;
   const { act, id, date, key, v } = el.dataset;
+  if (el.closest("#moreSheet") && act !== "openMore") closeMore();
   if (act === "sync") syncFromSheet(true);
   else if (act === "install") { if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; $("installAppBtn").classList.add("hidden"); } }
   else if (act === "startScan") { ensureAudio(); startScanner(); }
@@ -1359,6 +1496,11 @@ document.addEventListener("click", async (e) => {
   else if (act === "closeLog") closeLog();
   else if (act === "clearLog") { if (confirm("مسح سجل العمليات بالكامل لكل الأجهزة؟") && currentUser && currentUser.role === "admin") { try { applyServerData(await api({ action: "clearLog" })); logEntries = []; pendingLog = {}; pendingUndone = {}; saveLog(); saveMisc(); renderLog(); } catch (e) {} } }
   else if (act === "undo") undoEntry(el.dataset.lid);
+  else if (act === "openMore") openMore();
+  else if (act === "closeMore") closeMore();
+  else if (act === "goQuick") { quick = v; switchTab("directory"); }
+  else if (act === "toggleDark") togglePref("avaPavly_dark");
+  else if (act === "toggleBig") togglePref("avaPavly_big");
   else if (act === "logout") { if (confirm("تسجيل الخروج من هذا الجهاز؟")) forceLogout(""); }
   else if (act === "changePw") openPw({ type: "self" });
   else if (act === "closePw") closePw();
@@ -1394,7 +1536,8 @@ $("waPhotoInput").addEventListener("change", (e) => {
 });
 
 $("scanFileInput").addEventListener("change", (e) => { scanFromImage(e.target.files[0]); e.target.value = ""; });
-updateSoundBtn();
+applyPrefs(); updateSoundBtn();
+document.addEventListener("click", (e) => document.querySelectorAll("details.more[open]").forEach((d) => { if (!d.contains(e.target) || e.target.closest(".menu [data-act],.menu a")) d.removeAttribute("open"); }));
 $("filterDate").value = getTodayKey();
 if (token && currentUser) startApp();
 /* تحديث تلقائي بين الأجهزة */
